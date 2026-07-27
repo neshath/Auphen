@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Default",
+  "activationRadius": 220,
+  "preferredRoles": ["AXButton", "AXToolbarButton", "AXMenuItem"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.12, "green": 0.72, "blue": 0.95, "alpha": 1.0 },
+  "pathWidth": 2.6,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.0
+}

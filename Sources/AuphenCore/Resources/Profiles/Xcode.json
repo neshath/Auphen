@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Xcode",
+  "activationRadius": 250,
+  "preferredRoles": ["AXButton", "AXToolbarButton", "AXMenuItem", "AXSegmentedControl"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.45, "green": 0.60, "blue": 1.0, "alpha": 1.0 },
+  "pathWidth": 2.6,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.1
+}

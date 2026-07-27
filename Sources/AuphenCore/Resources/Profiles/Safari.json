@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Safari",
+  "activationRadius": 235,
+  "preferredRoles": ["AXToolbarButton", "AXButton", "AXTextField", "AXSearchField"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.95, "green": 0.56, "blue": 0.15, "alpha": 1.0 },
+  "pathWidth": 2.7,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.0
+}
