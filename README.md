@@ -25,7 +25,7 @@ Auphen turns nearby UI into large predictive paths, so the user aims directional
 
 1. Grant Accessibility and Screen Recording permissions.
 2. Open Finder, Calendar, or Safari.
-3. Press `Option + Space`.
+3. Press `ctrl`.
 4. Move toward a glowing path.
 5. Click once near the path or endpoint.
 6. Auphen activates the real UI target and closes the overlay.
