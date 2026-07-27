@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Blender",
+  "activationRadius": 240,
+  "preferredRoles": ["AXButton", "AXToolbarButton", "AXMenuItem", "AXSegmentedControl"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.97, "green": 0.64, "blue": 0.14, "alpha": 1.0 },
+  "pathWidth": 2.7,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.0
+}

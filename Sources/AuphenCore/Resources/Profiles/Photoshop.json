@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Photoshop",
+  "activationRadius": 230,
+  "preferredRoles": ["AXButton", "AXToolbarButton", "AXMenuItem", "AXSegmentedControl"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.92, "green": 0.18, "blue": 0.45, "alpha": 1.0 },
+  "pathWidth": 2.7,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.0
+}

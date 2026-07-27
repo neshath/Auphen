@@ -1,0 +1,693 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 71;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A100000000000000000001 /* AuphenApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000001 /* AuphenApp.swift */; };
+		A100000000000000000002 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000002 /* AppCoordinator.swift */; };
+		A100000000000000000003 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000003 /* AppDelegate.swift */; };
+		A100000000000000000004 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000004 /* HotkeyManager.swift */; };
+		A100000000000000000005 /* OverlayWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000005 /* OverlayWindowController.swift */; };
+		A100000000000000000006 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000006 /* SettingsStore.swift */; };
+		A100000000000000000007 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000007 /* SettingsView.swift */; };
+		A100000000000000000008 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000008 /* StatusItemController.swift */; };
+		B100000000000000000001 /* AccessibilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000001 /* AccessibilityService.swift */; };
+		B100000000000000000002 /* ActionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000002 /* ActionEngine.swift */; };
+		B100000000000000000003 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000003 /* Models.swift */; };
+		B100000000000000000004 /* MotionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000004 /* MotionEngine.swift */; };
+		B100000000000000000005 /* MetricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000005 /* MetricsStore.swift */; };
+		B100000000000000000006 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000006 /* ProfileStore.swift */; };
+		B100000000000000000007 /* Rendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000007 /* Rendering.swift */; };
+		B100000000000000000008 /* TargetCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000008 /* TargetCache.swift */; };
+		B100000000000000000009 /* TargetRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000009 /* TargetRanker.swift */; };
+		B100000000000000000010 /* LayoutMappingScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000010 /* LayoutMappingScanner.swift */; };
+		B100000000000000000011 /* TargetGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000011 /* TargetGraph.swift */; };
+		B100000000000000000012 /* VisionTargetScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000012 /* VisionTargetScanner.swift */; };
+		B100000000000000000013 /* BrandAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000013 /* BrandAssets.swift */; };
+		C100000000000000000001 /* MotionEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200000000000000000001 /* MotionEngineTests.swift */; };
+		C100000000000000000002 /* TargetRankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200000000000000000002 /* TargetRankerTests.swift */; };
+		C100000000000000000003 /* ProfileStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200000000000000000003 /* ProfileStoreTests.swift */; };
+		C100000000000000000004 /* RenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200000000000000000004 /* RenderingTests.swift */; };
+		C100000000000000000005 /* MetricsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200000000000000000005 /* MetricsStoreTests.swift */; };
+		F100000000000000000001 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000001 /* AppKit.framework */; };
+		F100000000000000000002 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000002 /* Foundation.framework */; };
+		F100000000000000000003 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000003 /* SwiftUI.framework */; };
+		F100000000000000000004 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000004 /* QuartzCore.framework */; };
+		F100000000000000000005 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000005 /* ApplicationServices.framework */; };
+		F100000000000000000006 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000006 /* Carbon.framework */; };
+		F100000000000000000007 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000007 /* CoreGraphics.framework */; };
+		F100000000000000000008 /* AuphenCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000008 /* AuphenCore.framework */; };
+		F100000000000000000009 /* AuphenCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000008 /* AuphenCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F100000000000000000010 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000001 /* AppKit.framework */; };
+		F100000000000000000011 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000002 /* Foundation.framework */; };
+		F100000000000000000013 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000004 /* QuartzCore.framework */; };
+		F100000000000000000014 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000007 /* CoreGraphics.framework */; };
+		F100000000000000000015 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000001 /* AppKit.framework */; };
+		F100000000000000000016 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000002 /* Foundation.framework */; };
+		F100000000000000000017 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000000000000000007 /* CoreGraphics.framework */; };
+		R100000000000000000001 /* Default.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000001 /* Default.json */; };
+		R100000000000000000002 /* Finder.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000002 /* Finder.json */; };
+		R100000000000000000003 /* Safari.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000003 /* Safari.json */; };
+		R100000000000000000004 /* Xcode.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000004 /* Xcode.json */; };
+		R100000000000000000005 /* Photoshop.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000005 /* Photoshop.json */; };
+		R100000000000000000006 /* Blender.json in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000006 /* Blender.json */; };
+		R100000000000000000007 /* AuphenLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = R200000000000000000007 /* AuphenLogo.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D100000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D200000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D300000000000000000001;
+			remoteInfo = AuphenCore;
+		};
+		D100000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D200000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D300000000000000000001;
+			remoteInfo = AuphenCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E100000000000000000001 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				F100000000000000000009 /* AuphenCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A200000000000000000001 /* AuphenApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuphenApp.swift; sourceTree = "<group>"; };
+		A200000000000000000002 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		A200000000000000000003 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A200000000000000000004 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		A200000000000000000005 /* OverlayWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindowController.swift; sourceTree = "<group>"; };
+		A200000000000000000006 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		A200000000000000000007 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A200000000000000000008 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		B200000000000000000001 /* AccessibilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityService.swift; sourceTree = "<group>"; };
+		B200000000000000000002 /* ActionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionEngine.swift; sourceTree = "<group>"; };
+		B200000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		B200000000000000000004 /* MotionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEngine.swift; sourceTree = "<group>"; };
+		B200000000000000000005 /* MetricsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsStore.swift; sourceTree = "<group>"; };
+		B200000000000000000006 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		B200000000000000000007 /* Rendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rendering.swift; sourceTree = "<group>"; };
+		B200000000000000000008 /* TargetCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetCache.swift; sourceTree = "<group>"; };
+		B200000000000000000009 /* TargetRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetRanker.swift; sourceTree = "<group>"; };
+		B200000000000000000010 /* LayoutMappingScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMappingScanner.swift; sourceTree = "<group>"; };
+		B200000000000000000011 /* TargetGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetGraph.swift; sourceTree = "<group>"; };
+		B200000000000000000012 /* VisionTargetScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionTargetScanner.swift; sourceTree = "<group>"; };
+		B200000000000000000013 /* BrandAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandAssets.swift; sourceTree = "<group>"; };
+		C200000000000000000001 /* MotionEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEngineTests.swift; sourceTree = "<group>"; };
+		C200000000000000000002 /* TargetRankerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetRankerTests.swift; sourceTree = "<group>"; };
+		C200000000000000000003 /* ProfileStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStoreTests.swift; sourceTree = "<group>"; };
+		C200000000000000000004 /* RenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderingTests.swift; sourceTree = "<group>"; };
+		C200000000000000000005 /* MetricsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsStoreTests.swift; sourceTree = "<group>"; };
+		F200000000000000000001 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		F200000000000000000002 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		F200000000000000000003 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F200000000000000000004 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		F200000000000000000005 /* ApplicationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ApplicationServices.framework; path = System/Library/Frameworks/ApplicationServices.framework; sourceTree = SDKROOT; };
+		F200000000000000000006 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		F200000000000000000007 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		F200000000000000000008 /* AuphenCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AuphenCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		G200000000000000000001 /* Auphen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Auphen.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		G200000000000000000002 /* AuphenCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AuphenCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		M200000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		R200000000000000000001 /* Default.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Default.json; sourceTree = "<group>"; };
+		R200000000000000000002 /* Finder.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Finder.json; sourceTree = "<group>"; };
+		R200000000000000000003 /* Safari.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Safari.json; sourceTree = "<group>"; };
+		R200000000000000000004 /* Xcode.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Xcode.json; sourceTree = "<group>"; };
+		R200000000000000000005 /* Photoshop.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Photoshop.json; sourceTree = "<group>"; };
+		R200000000000000000006 /* Blender.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Blender.json; sourceTree = "<group>"; };
+		R200000000000000000007 /* AuphenLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Brand/AuphenLogo.png; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		H100000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F100000000000000000001 /* AppKit.framework in Frameworks */,
+				F100000000000000000002 /* Foundation.framework in Frameworks */,
+				F100000000000000000005 /* ApplicationServices.framework in Frameworks */,
+				F100000000000000000004 /* QuartzCore.framework in Frameworks */,
+				F100000000000000000007 /* CoreGraphics.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		H100000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F100000000000000000010 /* AppKit.framework in Frameworks */,
+				F100000000000000000011 /* Foundation.framework in Frameworks */,
+				F100000000000000000003 /* SwiftUI.framework in Frameworks */,
+				F100000000000000000006 /* Carbon.framework in Frameworks */,
+				F100000000000000000013 /* QuartzCore.framework in Frameworks */,
+				F100000000000000000014 /* CoreGraphics.framework in Frameworks */,
+				F100000000000000000008 /* AuphenCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		H100000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F100000000000000000015 /* AppKit.framework in Frameworks */,
+				F100000000000000000016 /* Foundation.framework in Frameworks */,
+				F100000000000000000017 /* CoreGraphics.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		M200000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				M200000000000000000003 /* Sources */,
+				M200000000000000000004 /* Tests */,
+				M200000000000000000005 /* Frameworks */,
+				M200000000000000000002 /* Products */,
+				M200000000000000000010 /* Auphen */,
+			);
+			sourceTree = "<group>";
+		};
+		M200000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F200000000000000000008 /* AuphenCore.framework */,
+				G200000000000000000001 /* Auphen.app */,
+				G200000000000000000002 /* AuphenCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		M200000000000000000003 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				M200000000000000000006 /* Sources/AuphenApp */,
+				M200000000000000000007 /* Sources/AuphenCore */,
+			);
+			name = Sources;
+			sourceTree = "<group>";
+		};
+		M200000000000000000004 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				M200000000000000000013 /* Tests/AuphenCoreTests */,
+			);
+			name = Tests;
+			sourceTree = "<group>";
+		};
+		M200000000000000000005 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F200000000000000000001 /* AppKit.framework */,
+				F200000000000000000002 /* Foundation.framework */,
+				F200000000000000000003 /* SwiftUI.framework */,
+				F200000000000000000004 /* QuartzCore.framework */,
+				F200000000000000000005 /* ApplicationServices.framework */,
+				F200000000000000000006 /* Carbon.framework */,
+				F200000000000000000007 /* CoreGraphics.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		M200000000000000000006 /* Sources/AuphenApp */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000000000001 /* AuphenApp.swift */,
+				A200000000000000000002 /* AppCoordinator.swift */,
+				A200000000000000000003 /* AppDelegate.swift */,
+				A200000000000000000004 /* HotkeyManager.swift */,
+				A200000000000000000005 /* OverlayWindowController.swift */,
+				A200000000000000000006 /* SettingsStore.swift */,
+				A200000000000000000007 /* SettingsView.swift */,
+				A200000000000000000008 /* StatusItemController.swift */,
+			);
+			path = Sources/AuphenApp;
+			sourceTree = "<group>";
+		};
+		M200000000000000000007 /* Sources/AuphenCore */ = {
+			isa = PBXGroup;
+			children = (
+				B200000000000000000001 /* AccessibilityService.swift */,
+				B200000000000000000002 /* ActionEngine.swift */,
+				B200000000000000000013 /* BrandAssets.swift */,
+				B200000000000000000010 /* LayoutMappingScanner.swift */,
+				B200000000000000000003 /* Models.swift */,
+				B200000000000000000004 /* MotionEngine.swift */,
+				B200000000000000000005 /* MetricsStore.swift */,
+				B200000000000000000006 /* ProfileStore.swift */,
+				B200000000000000000007 /* Rendering.swift */,
+				B200000000000000000008 /* TargetCache.swift */,
+				B200000000000000000011 /* TargetGraph.swift */,
+				B200000000000000000009 /* TargetRanker.swift */,
+				B200000000000000000012 /* VisionTargetScanner.swift */,
+				M200000000000000000008 /* Resources */,
+			);
+			path = Sources/AuphenCore;
+			sourceTree = "<group>";
+		};
+		M200000000000000000008 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				R200000000000000000007 /* AuphenLogo.png */,
+				M200000000000000000009 /* Profiles */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		M200000000000000000009 /* Profiles */ = {
+			isa = PBXGroup;
+			children = (
+				R200000000000000000001 /* Default.json */,
+				R200000000000000000002 /* Finder.json */,
+				R200000000000000000003 /* Safari.json */,
+				R200000000000000000004 /* Xcode.json */,
+				R200000000000000000005 /* Photoshop.json */,
+				R200000000000000000006 /* Blender.json */,
+			);
+			path = Profiles;
+			sourceTree = "<group>";
+		};
+		M200000000000000000010 /* Auphen */ = {
+			isa = PBXGroup;
+			children = (
+				M200000000000000000011 /* Info */,
+			);
+			path = Auphen;
+			sourceTree = "<group>";
+		};
+		M200000000000000000011 /* Info */ = {
+			isa = PBXGroup;
+			children = (
+				M200000000000000000012 /* Info.plist */,
+			);
+			name = Info;
+			sourceTree = "<group>";
+		};
+		M200000000000000000013 /* Tests/AuphenCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				C200000000000000000001 /* MotionEngineTests.swift */,
+				C200000000000000000002 /* TargetRankerTests.swift */,
+				C200000000000000000003 /* ProfileStoreTests.swift */,
+				C200000000000000000004 /* RenderingTests.swift */,
+				C200000000000000000005 /* MetricsStoreTests.swift */,
+			);
+			path = Tests/AuphenCoreTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D300000000000000000001 /* AuphenCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D400000000000000000002 /* Build configuration list for PBXNativeTarget "AuphenCore" */;
+			buildPhases = (
+				H100000000000000000001 /* Frameworks */,
+				I100000000000000000001 /* Sources */,
+				I100000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AuphenCore;
+			productName = AuphenCore;
+			productReference = F200000000000000000008 /* AuphenCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		D300000000000000000002 /* Auphen */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D400000000000000000003 /* Build configuration list for PBXNativeTarget "Auphen" */;
+			buildPhases = (
+				H100000000000000000002 /* Frameworks */,
+				I100000000000000000003 /* Sources */,
+				E100000000000000000001 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D500000000000000000001 /* PBXTargetDependency */,
+			);
+			name = Auphen;
+			productName = Auphen;
+			productReference = G200000000000000000001 /* Auphen.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D300000000000000000003 /* AuphenCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D400000000000000000004 /* Build configuration list for PBXNativeTarget "AuphenCoreTests" */;
+			buildPhases = (
+				H100000000000000000003 /* Frameworks */,
+				I100000000000000000004 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D500000000000000000002 /* PBXTargetDependency */,
+			);
+			name = AuphenCoreTests;
+			productName = AuphenCoreTests;
+			productReference = G200000000000000000002 /* AuphenCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D200000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1610;
+			};
+			buildConfigurationList = D400000000000000000001 /* Build configuration list for PBXProject "Auphen" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = M200000000000000000001;
+			productRefGroup = M200000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D300000000000000000001 /* AuphenCore */,
+				D300000000000000000002 /* Auphen */,
+				D300000000000000000003 /* AuphenCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		I100000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				R100000000000000000001 /* Default.json in Resources */,
+				R100000000000000000002 /* Finder.json in Resources */,
+				R100000000000000000003 /* Safari.json in Resources */,
+				R100000000000000000004 /* Xcode.json in Resources */,
+				R100000000000000000005 /* Photoshop.json in Resources */,
+				R100000000000000000006 /* Blender.json in Resources */,
+				R100000000000000000007 /* AuphenLogo.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		I100000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B100000000000000000001 /* AccessibilityService.swift in Sources */,
+				B100000000000000000002 /* ActionEngine.swift in Sources */,
+				B100000000000000000013 /* BrandAssets.swift in Sources */,
+				B100000000000000000010 /* LayoutMappingScanner.swift in Sources */,
+				B100000000000000000003 /* Models.swift in Sources */,
+				B100000000000000000004 /* MotionEngine.swift in Sources */,
+				B100000000000000000005 /* MetricsStore.swift in Sources */,
+				B100000000000000000006 /* ProfileStore.swift in Sources */,
+				B100000000000000000007 /* Rendering.swift in Sources */,
+				B100000000000000000008 /* TargetCache.swift in Sources */,
+				B100000000000000000011 /* TargetGraph.swift in Sources */,
+				B100000000000000000009 /* TargetRanker.swift in Sources */,
+				B100000000000000000012 /* VisionTargetScanner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		I100000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000000000001 /* AuphenApp.swift in Sources */,
+				A100000000000000000002 /* AppCoordinator.swift in Sources */,
+				A100000000000000000003 /* AppDelegate.swift in Sources */,
+				A100000000000000000004 /* HotkeyManager.swift in Sources */,
+				A100000000000000000005 /* OverlayWindowController.swift in Sources */,
+				A100000000000000000006 /* SettingsStore.swift in Sources */,
+				A100000000000000000007 /* SettingsView.swift in Sources */,
+				A100000000000000000008 /* StatusItemController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		I100000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C100000000000000000001 /* MotionEngineTests.swift in Sources */,
+				C100000000000000000002 /* TargetRankerTests.swift in Sources */,
+				C100000000000000000003 /* ProfileStoreTests.swift in Sources */,
+				C100000000000000000004 /* RenderingTests.swift in Sources */,
+				C100000000000000000005 /* MetricsStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D500000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D300000000000000000001 /* AuphenCore */;
+			targetProxy = D100000000000000000001 /* PBXContainerItemProxy */;
+		};
+		D500000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D300000000000000000001 /* AuphenCore */;
+			targetProxy = D100000000000000000002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E200000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E200000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E200000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = mh_dylib;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.AuphenCore;
+				PRODUCT_NAME = AuphenCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E200000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = mh_dylib;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.AuphenCore;
+				PRODUCT_NAME = AuphenCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E200000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				INFOPLIST_FILE = Auphen/Info.plist;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LSUIElement = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.Auphen;
+				PRODUCT_NAME = Auphen;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E200000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
+				INFOPLIST_FILE = Auphen/Info.plist;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LSUIElement = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.Auphen;
+				PRODUCT_NAME = Auphen;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E200000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Manual;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.AuphenCoreTests;
+				PRODUCT_NAME = AuphenCoreTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E200000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Manual;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.AuphenCoreTests;
+				PRODUCT_NAME = AuphenCoreTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D400000000000000000001 /* Build configuration list for PBXProject "Auphen" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E200000000000000000001 /* Debug */,
+				E200000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D400000000000000000002 /* Build configuration list for PBXNativeTarget "AuphenCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E200000000000000000003 /* Debug */,
+				E200000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D400000000000000000003 /* Build configuration list for PBXNativeTarget "Auphen" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E200000000000000000005 /* Debug */,
+				E200000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D400000000000000000004 /* Build configuration list for PBXNativeTarget "AuphenCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E200000000000000000007 /* Debug */,
+				E200000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D200000000000000000001 /* Project object */;
+}

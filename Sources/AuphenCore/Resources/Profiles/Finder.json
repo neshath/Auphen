@@ -1,0 +1,11 @@
+{
+  "bundleIdentifier": "Finder",
+  "activationRadius": 240,
+  "preferredRoles": ["AXToolbarButton", "AXButton", "AXMenuItem", "AXImage", "AXStaticText"],
+  "ignoredRoles": ["AXGroup"],
+  "pathColor": { "red": 0.15, "green": 0.78, "blue": 0.45, "alpha": 1.0 },
+  "pathWidth": 2.6,
+  "maximumTargets": 24,
+  "showLabels": true,
+  "animationSpeed": 1.0
+}
