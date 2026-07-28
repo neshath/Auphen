@@ -2,7 +2,7 @@
 
 Auphen is a local-first macOS assistive interaction layer that makes dense desktop apps easier to control.
 
-Press `Option + Space`, move toward a glowing path, click once, and Auphen activates the underlying UI target.
+Press `CTRL`, move toward a glowing path, click once, and Auphen activates the underlying UI target.
 
 ## Why It Exists
 
