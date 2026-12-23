@@ -101,6 +101,6 @@ Your sponsorship will fund:
 - Testing with people who have motor impairments
 - A signed, easy-to-install macOS release
 
-**[Support Auphen on Buy Me a Coffee](https://buymeacoffee.com/nesh3d)**
+**[Sponsor on GitHub](https://github.com/sponsors/neshath)** or **[Buy Me a Coffee](https://buymeacoffee.com/nesh3d)**
 
 Sponsoring as a company or foundation? [Open an issue](https://github.com/neshath/Auphen/issues/new?title=Sponsorship) to get in touch.
