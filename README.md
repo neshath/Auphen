@@ -1,4 +1,4 @@
-# Auphen
+# Auphen - Extending to Linux, Windows & Omarchy OS
 
 Auphen is a local-first macOS assistive interaction layer that makes dense desktop apps easier to control.
 
