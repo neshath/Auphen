@@ -1,5 +1,7 @@
 # Auphen - Extending to Linux, Windows & Omarchy OS
 
+![Illustration of Auphen: glowing paths run from the cursor to small buttons, and the Save button is locked on, ready to auto-click](docs/auphen-hero.png)
+
 Auphen is a local-first macOS assistive interaction layer that makes dense desktop apps easier to control.
 
 Press `CTRL`, move toward a glowing path, click once, and Auphen activates the underlying UI target.
