@@ -87,3 +87,18 @@ The default hotkey is `Option + Space`.
 - Per-app learned layout atlas from successful user activations.
 - Safer confirmation mode for high-risk actions.
 - Performance budget enforcement for dense UIs.
+
+## Sponsor Auphen
+
+Small buttons are hard to hit when you live with tremor, fatigue, injury or a motor impairment. Auphen turns them into large glowing paths: aim in a direction, click once, done.
+
+It works today as a macOS demo. It runs locally, with no cloud and no telemetry.
+
+Your sponsorship will fund:
+
+- Bringing Auphen to Linux, Windows and Omarchy OS
+- Better detection of icon-only buttons
+- Testing with people who have motor impairments
+- A signed, easy-to-install macOS release
+
+Interested in sponsoring? [Open an issue](https://github.com/neshath/Auphen/issues/new?title=Sponsorship) to get in touch.
