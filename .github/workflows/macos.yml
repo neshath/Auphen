@@ -1,0 +1,28 @@
+name: macOS
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: xcodebuild -version && swift --version
+      - name: Run unit tests
+        run: swift test --disable-sandbox
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild -project Auphen.xcodeproj -scheme Auphen -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGN_IDENTITY=- build | tail -40
