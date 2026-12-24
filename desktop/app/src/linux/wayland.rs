@@ -167,8 +167,8 @@ impl Platform for Wayland {
         let Some(layer) = &self.state.surface else { return Ok(()) };
         let (width, height) = (map.width() as i32, map.height() as i32);
         let (buffer, canvas) = self.state.pool.create_buffer(width, height, width * 4, wl_shm::Format::Argb8888)?;
-        for (out, p) in canvas.chunks_exact_mut(4).zip(map.data().chunks_exact(4)) {
-            out.copy_from_slice(&[p[2], p[1], p[0], p[3]]);
+        for (out, &[r, g, b, a]) in canvas.as_chunks_mut::<4>().0.iter_mut().zip(map.data().as_chunks::<4>().0) {
+            *out = [b, g, r, a];
         }
         buffer.attach_to(layer.wl_surface())?;
         layer.wl_surface().damage_buffer(0, 0, width, height);

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auphen</string>
+    <string name="tagline">Aim in a direction. Auphen locks on and taps for you.</string>
+    <string name="how_title">How to use it</string>
+    <string name="how">1. Turn on Auphen in Accessibility settings.\n2. Tap the round Auphen button at the edge of the screen.\n3. Put a finger anywhere and slide toward the button you want.\n4. Hold still until the ring around the dial fills.\n\nLift your finger to cancel. Touch with two fingers to close.</string>
+    <string name="enable">Open Accessibility settings</string>
+    <string name="status_on">Auphen is on</string>
+    <string name="status_off">Auphen is off</string>
+    <string name="mobility">How freely can you move?</string>
+    <string name="shake">How much does your hand shake?</string>
+    <string name="adapt">Add more help when my hand shakes</string>
+    <string name="confirm_setting">Ask twice before Delete, Send and other risky buttons</string>
+    <string name="privacy">Auphen reads the buttons on your screen only while the dial is open. It has no internet permission, so nothing can leave your phone.</string>
+    <string name="service_description">Shows glowing paths from a dial to the buttons on your screen. Slide in a direction and hold still, and Auphen taps the button for you. It reads the screen only while the dial is open.</string>
+    <string name="open_overlay">Open Auphen</string>
+    <string name="overlay_description">Auphen dial</string>
+    <string name="aim">Choose a button</string>
+    <string name="slide_to_aim">Slide a finger to aim</string>
+    <string name="clicked">Done</string>
+    <string name="confirm">Lift, then aim again to confirm</string>
+    <string name="click_in">Tapping in %1$.1f s</string>
+    <string-array name="mobility_levels">
+        <item>Full hand</item>
+        <item>One hand</item>
+        <item>Thumb only</item>
+        <item>Elbow or shoulder</item>
+    </string-array>
+    <string-array name="shake_levels">
+        <item>Steady</item>
+        <item>A little</item>
+        <item>Often</item>
+        <item>Strongly</item>
+    </string-array>
+</resources>

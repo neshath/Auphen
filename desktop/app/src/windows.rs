@@ -276,8 +276,8 @@ impl Platform for Windows {
         }
         // The bitmap has exactly four bytes for each pixel of this size.
         let bits = unsafe { std::slice::from_raw_parts_mut(canvas.bits, map.data().len()) };
-        for (out, p) in bits.chunks_exact_mut(4).zip(map.data().chunks_exact(4)) {
-            out.copy_from_slice(&[p[2], p[1], p[0], p[3]]);
+        for (out, &[r, g, b, a]) in bits.as_chunks_mut::<4>().0.iter_mut().zip(map.data().as_chunks::<4>().0) {
+            *out = [b, g, r, a];
         }
         let blend = BLENDFUNCTION {
             BlendOp: AC_SRC_OVER as u8,

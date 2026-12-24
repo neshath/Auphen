@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:textSize="34sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:text="@string/tagline" android:textSize="18sp" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" android:textStyle="bold" />
+        <Button android:id="@+id/enable" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:minHeight="64dp" android:text="@string/enable" android:textAllCaps="false" android:textSize="18sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/how_title" android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:lineSpacingMultiplier="1.2" android:text="@string/how" android:textSize="17sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/mobility" android:text="@string/mobility" android:textSize="17sp" />
+        <Spinner android:id="@+id/mobility" android:layout_width="match_parent" android:layout_height="56dp" android:entries="@array/mobility_levels" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:labelFor="@id/shake" android:text="@string/shake" android:textSize="17sp" />
+        <Spinner android:id="@+id/shake" android:layout_width="match_parent" android:layout_height="56dp" android:entries="@array/shake_levels" />
+        <Switch android:id="@+id/adapt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="56dp" android:text="@string/adapt" android:textSize="17sp" />
+        <Switch android:id="@+id/confirm" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/confirm_setting" android:textSize="17sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/privacy" android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

@@ -8,6 +8,7 @@ pub enum Event {
     Toggle,
     Cancel,
     Click(Point),
+    #[cfg_attr(windows, allow(dead_code))]
     Quit,
 }
 

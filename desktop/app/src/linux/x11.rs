@@ -189,7 +189,7 @@ impl Platform for X11 {
     fn present(&mut self, map: &Pixmap) -> Result<(), Error> {
         let Some((width, height, buffer)) = self.buffer else { return Ok(()) };
         self.bytes.clear();
-        self.bytes.extend(map.data().chunks_exact(4).flat_map(|p| [p[2], p[1], p[0], p[3]]));
+        self.bytes.extend(map.data().as_chunks::<4>().0.iter().flat_map(|&[r, g, b, a]| [b, g, r, a]));
         let stride = width as usize * 4;
         // Stay under the largest request the display accepts.
         let rows = ((self.conn.maximum_request_bytes() - 64) / stride).clamp(1, height as usize);

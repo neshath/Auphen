@@ -267,6 +267,7 @@ impl Painter {
     }
 }
 
+#[cfg(target_os = "linux")]
 /// The part of the picture that is not empty, for desktops that cannot blend windows.
 pub fn opaque_rows(map: &Pixmap, threshold: u8) -> Vec<u8> {
     let stride = (map.width() as usize).div_ceil(32) * 4;
