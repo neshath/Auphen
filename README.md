@@ -130,7 +130,7 @@ Auphen puts more than 20 years of pointing research into something you can use e
 - Test with people who have tremor and limited hand control
 - Signed downloads for macOS and Windows
 - Risky button labels in more languages
-- A smaller, faster screen reader for macOS based on ScreenCaptureKit
+- Faster reading of on-screen labels on macOS, with ScreenCaptureKit
 
 ## For developers
 
