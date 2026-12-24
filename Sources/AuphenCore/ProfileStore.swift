@@ -61,33 +61,33 @@ public final class ProfileStore: ProfileLoading {
     }
 
     private static func loadBundledProfiles() -> [String: AppProfile] {
-        let bundle = Bundle(for: ProfileStore.self)
-        guard let url = bundle.url(forResource: "Default", withExtension: "json", subdirectory: "Profiles") else {
-            return ["Default": .default]
+        var profiles: [String: AppProfile] = [:]
+        for name in ["Default", "Finder", "Safari", "Xcode", "Photoshop", "Blender"] {
+            profiles[name] = bundledProfile(named: name)
         }
-
-        let defaultProfile = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(AppProfile.self, from: $0) } ?? .default
-
-        var profiles: [String: AppProfile] = ["Default": defaultProfile]
-        for name in ["Finder", "Safari", "Xcode", "Photoshop", "Blender"] {
-            if let url = bundle.url(forResource: name, withExtension: "json", subdirectory: "Profiles"),
-               let data = try? Data(contentsOf: url),
-               let profile = try? JSONDecoder().decode(AppProfile.self, from: data) {
-                profiles[name] = profile
-            } else {
-                profiles[name] = AppProfile(
-                    bundleIdentifier: name,
-                    activationRadius: defaultProfile.activationRadius,
-                    preferredRoles: defaultProfile.preferredRoles,
-                    ignoredRoles: defaultProfile.ignoredRoles,
-                    pathColor: defaultProfile.pathColor,
-                    pathWidth: defaultProfile.pathWidth,
-                    maximumTargets: defaultProfile.maximumTargets,
-                    showLabels: defaultProfile.showLabels,
-                    animationSpeed: defaultProfile.animationSpeed
-                )
-            }
+        if profiles["Default"] == nil {
+            profiles["Default"] = .default
         }
         return profiles
+    }
+
+    private static func bundledProfile(named name: String) -> AppProfile? {
+        var bundles: [Bundle] = []
+#if SWIFT_PACKAGE
+        bundles.append(.module)
+#endif
+        bundles.append(Bundle(for: ProfileStore.self))
+
+        // Xcode and Swift Package Manager both flatten the folder, so look at the top level too.
+        for bundle in bundles {
+            for subdirectory in ["Profiles", nil] as [String?] {
+                if let url = bundle.url(forResource: name, withExtension: "json", subdirectory: subdirectory),
+                   let data = try? Data(contentsOf: url),
+                   let profile = try? JSONDecoder().decode(AppProfile.self, from: data) {
+                    return profile
+                }
+            }
+        }
+        return nil
     }
 }

@@ -49,8 +49,9 @@ final class OverlayWindowController {
         window.orderOut(nil)
     }
 
-    func show() {
-        guard let screen = NSScreen.main else { return }
+    /// Opens on the screen that holds the pointer, which is not always the main one.
+    func show(at point: CGPoint) {
+        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(point, $0.frame, false) }) ?? NSScreen.main else { return }
         window.setFrame(screen.frame, display: true)
         window.ignoresMouseEvents = false
         window.orderFrontRegardless()

@@ -390,6 +390,8 @@ public struct InteractionTiming: Hashable, Sendable {
     public var isLatched: Bool
     public var isClicking: Bool
     public var statusText: String?
+    /// Tells the person what to do next, in place of the auto-click timer.
+    public var prompt: String?
 
     public init(
         targetTitle: String? = nil,

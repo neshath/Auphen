@@ -1,4 +1,5 @@
 import AppKit
+import AuphenCore
 
 @MainActor
 final class HotkeyManager {
@@ -6,8 +7,12 @@ final class HotkeyManager {
     private var globalMonitor: Any?
     private var localMonitor: Any?
     private var settingsStore: SettingsStore
-    private var modifierOnlyIsDown = false
-    private var lastModifierOnlyTriggerAt: Date = .distantPast
+    private var tapDetector = ModifierTapDetector()
+
+    private static let watchedEvents: NSEvent.EventTypeMask = [
+        .keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel
+    ]
+    private static let modifierKeys: NSEvent.ModifierFlags = [.control, .option, .command, .shift]
 
     init(settingsStore: SettingsStore, handler: @escaping () -> Void) {
         self.settingsStore = settingsStore
@@ -16,16 +21,13 @@ final class HotkeyManager {
 
     func registerDefaultToggleHotKey() {
         unregister()
-        modifierOnlyIsDown = false
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+        tapDetector.otherInput()
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: Self.watchedEvents) { [weak self] event in
             self?.handle(event: event)
         }
-        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+        localMonitor = NSEvent.addLocalMonitorForEvents(matching: Self.watchedEvents) { [weak self] event in
             guard let self else { return event }
-            if self.handle(event: event) {
-                return nil
-            }
-            return event
+            return self.handle(event: event) ? nil : event
         }
     }
 
@@ -46,8 +48,9 @@ final class HotkeyManager {
 
     @discardableResult
     private func handle(event: NSEvent) -> Bool {
-        if isModifierOnlyHotkey {
-            return handleModifierOnly(event: event)
+        if settingsStore.hotkeyKeyCode < 0 {
+            handleModifierTap(event: event)
+            return false
         }
 
         if event.type == .keyDown, matchesKeyHotkey(event) {
@@ -57,30 +60,19 @@ final class HotkeyManager {
         return false
     }
 
-    private var isModifierOnlyHotkey: Bool {
-        settingsStore.hotkeyKeyCode < 0
-    }
-
-    private func handleModifierOnly(event: NSEvent) -> Bool {
-        guard event.type == .flagsChanged else { return false }
-        let requiredModifiers = NSEvent.ModifierFlags(rawValue: UInt(settingsStore.hotkeyModifiers))
-            .intersection(.deviceIndependentFlagsMask)
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        let isDown = !requiredModifiers.isEmpty && flags.contains(requiredModifiers)
-
-        if isDown && !modifierOnlyIsDown {
-            modifierOnlyIsDown = true
-            let now = Date()
-            guard now.timeIntervalSince(lastModifierOnlyTriggerAt) > 0.22 else { return true }
-            lastModifierOnlyTriggerAt = now
+    /// Opens the overlay when the modifier is tapped alone. Shortcuts such as Control-C are left alone.
+    private func handleModifierTap(event: NSEvent) {
+        guard event.type == .flagsChanged else {
+            tapDetector.otherInput()
+            return
+        }
+        let required = NSEvent.ModifierFlags(rawValue: UInt(settingsStore.hotkeyModifiers)).intersection(Self.modifierKeys)
+        let flags = event.modifierFlags.intersection(Self.modifierKeys)
+        let isDown = !required.isEmpty && flags.contains(required)
+        let hasOthers = !flags.subtracting(required).isEmpty
+        if tapDetector.modifiersChanged(isDown: isDown, hasOtherModifiers: hasOthers, at: event.timestamp) {
             handler()
-            return true
         }
-
-        if !isDown {
-            modifierOnlyIsDown = false
-        }
-        return false
     }
 
     private func matchesKeyHotkey(_ event: NSEvent) -> Bool {

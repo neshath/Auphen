@@ -8,6 +8,9 @@ public final class MetricsStore {
     private let url: URL
     private let queue = DispatchQueue(label: "com.auphen.metrics", qos: .utility)
     private var summary = UsageSummary()
+    private var sampleCount = 0
+    private var lastPersistedAt = Date.distantPast
+    private let samplePersistInterval: TimeInterval = 5
 
     public init(fileManager: FileManager = .default, storageURL: URL? = nil) {
         self.fileManager = fileManager
@@ -33,9 +36,13 @@ public final class MetricsStore {
     public func record(distance: Double, velocity: Double, jerk: Double) {
         queue.sync {
             summary.distanceTravelled += distance
-            summary.averageVelocity = weightedAverage(current: summary.averageVelocity, new: velocity, count: max(summary.activations + 1, 1))
-            summary.averageJerk = weightedAverage(current: summary.averageJerk, new: jerk, count: max(summary.activations + 1, 1))
-            persist()
+            sampleCount += 1
+            summary.averageVelocity = weightedAverage(current: summary.averageVelocity, new: velocity, count: sampleCount)
+            summary.averageJerk = weightedAverage(current: summary.averageJerk, new: jerk, count: sampleCount)
+            // Samples arrive about 30 times a second, so do not write to disk for each one.
+            if Date().timeIntervalSince(lastPersistedAt) >= samplePersistInterval {
+                persist()
+            }
         }
     }
 
@@ -63,11 +70,13 @@ public final class MetricsStore {
     public func reset() {
         queue.sync {
             summary = UsageSummary()
+            sampleCount = 0
             persist()
         }
     }
 
     private func persist() {
+        lastPersistedAt = Date()
         if let data = try? encoder.encode(summary) {
             try? data.write(to: url, options: [.atomic])
         }

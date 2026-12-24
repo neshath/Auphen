@@ -37,6 +37,8 @@ struct SettingsRootView: View {
         .onChange(of: viewModel.animationSpeed) { _, _ in viewModel.persist() }
         .onChange(of: viewModel.maximumTargets) { _, _ in viewModel.persist() }
         .onChange(of: viewModel.showLabels) { _, _ in viewModel.persist() }
+        .onChange(of: viewModel.confirmsRiskyActions) { _, _ in viewModel.persist() }
+        .onChange(of: viewModel.adaptsToTremor) { _, _ in viewModel.persist() }
     }
 
     private var hero: some View {
@@ -70,7 +72,7 @@ struct SettingsRootView: View {
                 Text("A predictive desktop control layer for people who struggle with precise cursor movement.")
                     .font(.title3)
                     .foregroundStyle(.white.opacity(0.82))
-                Text("Press Control, move toward a glowing path, click once to activate the target.")
+                Text("Tap Control, aim toward a glowing path, then hold still or click.")
                     .font(.callout)
                     .foregroundStyle(Color.cyan.opacity(0.9))
             }
@@ -138,6 +140,8 @@ struct SettingsRootView: View {
                 Text("Glow strength: \(viewModel.pathWidth, specifier: "%.1f")")
             }
             Toggle("Show target labels", isOn: $viewModel.showLabels)
+            Toggle("Ask twice before risky buttons such as Delete and Send", isOn: $viewModel.confirmsRiskyActions)
+            Toggle("Add more help automatically when my hand shakes", isOn: $viewModel.adaptsToTremor)
         }
         .padding(18)
         .background(cardBackground(accent: .purple))
@@ -221,7 +225,7 @@ struct SettingsRootView: View {
 
     private var metricsAndPrivacy: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionTitle("YC Demo Notes")
+            sectionTitle("Privacy and Metrics")
             Text("Auphen runs locally. It uses native Accessibility, local OCR, and per-app prediction maps. No cloud, no analytics SDK, no uploaded screenshots.")
                 .foregroundStyle(.white.opacity(0.76))
             HStack {

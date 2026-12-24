@@ -21,8 +21,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "AuphenApp",
-            dependencies: ["AuphenCore"],
-            exclude: ["AuphenAppvok.swift"]
+            dependencies: ["AuphenCore"]
         ),
         .testTarget(
             name: "AuphenCoreTests",

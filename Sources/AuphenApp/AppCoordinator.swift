@@ -43,6 +43,9 @@ final class AppCoordinator: ObservableObject {
     private var autoClickedTargetID: String?
     private var pointedTargetID: String?
     private var rearmGate = ActivationRearmGate()
+    private var confirmationGate = ActionConfirmationGate()
+    private var tremorEstimator = TremorEstimator()
+    private var recentActivationKeys: [String] = []
     private let pointerSnapSelector = PointerSnapSelector()
     private var stabilizedIntentPoint: CGPoint?
     private var interactionTiming: InteractionTiming = .idle
@@ -147,12 +150,14 @@ final class AppCoordinator: ObservableObject {
         cachedTargets = []
         cachedScannedTargetCount = 0
         pointedTargetID = nil
-        rearmGate.release()
+        // Wait for the first deliberate movement, so opening the overlay never clicks by itself.
+        rearmGate.hold(at: NSEvent.mouseLocation)
+        confirmationGate.reset()
         stabilizedIntentPoint = nil
         resetDwellAutomation()
         isOverlayVisible = true
         startOverlayClickMonitoring()
-        overlayController.show()
+        overlayController.show(at: NSEvent.mouseLocation)
         refreshAndRender()
     }
 
@@ -182,6 +187,29 @@ final class AppCoordinator: ObservableObject {
         settingsViewModel.openSettingsWindow()
         resetDwellAutomation(statusText: "Settings")
         refreshAndRender()
+    }
+
+    /// The kind and title of a target. Unlike its id, this stays the same between scans.
+    private func stableKey(for target: AXTarget) -> String {
+        "\(target.snapshot.role)|\(displayName(for: target.snapshot))"
+    }
+
+    private func requestActivation(of target: AXTarget) {
+        guard !isPerformingActivation else { return }
+        if settingsStore.confirmsRiskyActions,
+           !confirmationGate.shouldActivate(key: stableKey(for: target), title: target.snapshot.title, at: ProcessInfo.processInfo.systemUptime) {
+            resetDwellAutomation(statusText: "Confirm")
+            rearmGate.hold(at: stabilizedIntentPoint ?? NSEvent.mouseLocation)
+            return
+        }
+        activate(target: target)
+    }
+
+    private func currentTuning() -> AssistanceTuning {
+        let jerk = settingsStore.adaptsToTremor
+            ? JerkClass.stronger(settingsStore.jerkClass, tremorEstimator.jerkClass)
+            : settingsStore.jerkClass
+        return AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: jerk)
     }
 
     private func activate(target: AXTarget) {
@@ -235,7 +263,9 @@ final class AppCoordinator: ObservableObject {
         let cursor = NSEvent.mouseLocation
         let origin = overlayOrigin ?? currentOverlayCenter()
         let snapshot = motionEngine.process(position: cursor)
-        let tuning = AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: settingsStore.jerkClass)
+        tremorEstimator.process(position: cursor, timestamp: snapshot.sample.timestamp)
+        confirmationGate.expire(at: snapshot.sample.timestamp)
+        let tuning = currentTuning()
         let isDwellTracking = dwellStartedAt != nil && autoClickedTargetID == nil
         let shouldRefreshTargets = (now.timeIntervalSince(lastTargetRefreshAt) >= 0.16 && !isDwellTracking) || cachedTargets.isEmpty
         if shouldRefreshTargets {
@@ -254,7 +284,7 @@ final class AppCoordinator: ObservableObject {
             velocity: intentVector,
             acceleration: snapshot.sample.acceleration,
             jerk: snapshot.sample.jerk,
-            recentActivations: Array(targetsByID.keys.prefix(metricsStore.currentSummary().targetsActivated > 0 ? 3 : 0)),
+            recentActivations: recentActivationIDs(in: targets),
             preferredRoles: currentProfile.preferredRoles,
             ignoredRoles: currentProfile.ignoredRoles,
             activationRadius: rankingRadius
@@ -295,7 +325,7 @@ final class AppCoordinator: ObservableObject {
         )
 
         if let dwellActivationTarget {
-            activate(target: dwellActivationTarget)
+            requestActivation(of: dwellActivationTarget)
         }
     }
 
@@ -374,10 +404,15 @@ final class AppCoordinator: ObservableObject {
     private func activateTargetForOverlayClick(at point: CGPoint) {
         guard isOverlayVisible, !isPerformingActivation else { return }
         let origin = overlayOrigin ?? currentOverlayCenter()
-        let tuning = AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: settingsStore.jerkClass)
+        let tuning = currentTuning()
         let clickedInControlZone = hypot(point.x - origin.x, point.y - origin.y) <= tuning.controlRadius
-        guard let target = clickedInControlZone ? currentLatchedTarget() : targetHitByOverlayClick(at: point) else { return }
-        activate(target: target)
+        // Away from the dial, clicking a button means that button, even where another path crosses it.
+        let clickedTarget = clickedInControlZone
+            ? currentLatchedTarget()
+            : pointerSnapSelector.select(from: cachedTargets, pointer: point, currentTargetID: nil, ignoredRoles: currentProfile.ignoredRoles)
+                ?? targetHitByOverlayClick(at: point)
+        guard let target = clickedTarget else { return }
+        requestActivation(of: target)
     }
 
     private func startOverlayClickMonitoring() {
@@ -421,7 +456,7 @@ final class AppCoordinator: ObservableObject {
     ) -> [RankedTarget] {
         let intentVector = CGVector(dx: intentPoint.x - origin.x, dy: intentPoint.y - origin.y)
         let intentLength = hypot(intentVector.dx, intentVector.dy)
-        let tuning = AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: settingsStore.jerkClass)
+        let tuning = currentTuning()
         guard intentLength >= tuning.deadZoneRadius else { return Array(candidates.prefix(limit)) }
 
         let normalizedIntent = CGVector(dx: intentVector.dx / intentLength, dy: intentVector.dy / intentLength)
@@ -484,7 +519,11 @@ final class AppCoordinator: ObservableObject {
         }
 
         guard isRearmed else {
-            resetDwellAutomation(statusText: "Move")
+            let prompt = confirmationGate.isWaitingForConfirmation
+                ? "Move off, then back to confirm"
+                : "Move to aim"
+            resetDwellAutomation(statusText: confirmationGate.isWaitingForConfirmation ? "Confirm" : "Move")
+            interactionTiming.prompt = prompt
             return nil
         }
 
@@ -547,10 +586,14 @@ final class AppCoordinator: ObservableObject {
     }
 
     private func markTargetActivated(_ target: AXTarget, statusText: String) {
-        let tuning = AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: settingsStore.jerkClass)
+        let tuning = currentTuning()
         // A coordinate click moves the pointer onto the target, so start smoothing and waiting from there.
         stabilizedIntentPoint = nil
         rearmGate.hold(at: NSEvent.mouseLocation)
+        let key = stableKey(for: target)
+        recentActivationKeys.removeAll { $0 == key }
+        recentActivationKeys.insert(key, at: 0)
+        recentActivationKeys = Array(recentActivationKeys.prefix(3))
         dwellTargetID = target.id
         latchedTargetID = target.id
         dwellStartedAt = Date()
@@ -600,6 +643,13 @@ final class AppCoordinator: ObservableObject {
         }
         reordered.insert(promoted, at: 0)
         return Array(reordered.prefix(limit))
+    }
+
+    private func recentActivationIDs(in targets: [AXTarget]) -> [String] {
+        guard !recentActivationKeys.isEmpty else { return [] }
+        return recentActivationKeys.compactMap { key in
+            targets.first { stableKey(for: $0) == key }?.id
+        }
     }
 
     private func promoteLatchedTargetIfNeeded(_ targets: [RankedTarget]) -> [RankedTarget] {

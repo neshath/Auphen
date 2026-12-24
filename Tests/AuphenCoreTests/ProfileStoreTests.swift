@@ -22,4 +22,13 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertEqual(store.profile(for: "TestApp"), profile)
         XCTAssertTrue(store.allProfiles().contains(profile))
     }
+
+    func testBundledProfilesAreLoaded() {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let store = ProfileStore(directoryURL: directory)
+
+        XCTAssertEqual(store.profile(for: "Finder").activationRadius, 240)
+        XCTAssertTrue(store.profile(for: "Finder").preferredRoles.contains("AXStaticText"))
+        XCTAssertEqual(store.profile(for: "An app with no profile").bundleIdentifier, "Default")
+    }
 }

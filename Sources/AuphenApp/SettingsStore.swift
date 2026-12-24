@@ -65,6 +65,16 @@ final class SettingsStore: ObservableObject {
         set { defaults.set(newValue.rawValue, forKey: "auphen.jerkClass") }
     }
 
+    var confirmsRiskyActions: Bool {
+        get { defaults.object(forKey: "auphen.confirmsRiskyActions") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "auphen.confirmsRiskyActions") }
+    }
+
+    var adaptsToTremor: Bool {
+        get { defaults.object(forKey: "auphen.adaptsToTremor") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "auphen.adaptsToTremor") }
+    }
+
     private func migrateDefaultHotkeyToControlIfNeeded() {
         let migrationKey = "auphen.didMigrateDefaultHotkeyToControl"
         guard !defaults.bool(forKey: migrationKey) else { return }
@@ -90,6 +100,8 @@ final class SettingsViewModel: ObservableObject {
     @Published var animationSpeed: Double = 1.0
     @Published var maximumTargets: Int = 24
     @Published var showLabels: Bool = true
+    @Published var confirmsRiskyActions: Bool = true
+    @Published var adaptsToTremor: Bool = true
     @Published var mobilityClass: MobilityClass = .m1
     @Published var jerkClass: JerkClass = .j1
     @Published var profileApplyStatus: String = ""
@@ -119,6 +131,8 @@ final class SettingsViewModel: ObservableObject {
         animationSpeed = store.animationSpeed
         maximumTargets = store.maximumTargets
         showLabels = store.showLabels
+        confirmsRiskyActions = store.confirmsRiskyActions
+        adaptsToTremor = store.adaptsToTremor
         mobilityClass = store.mobilityClass
         jerkClass = store.jerkClass
         profileApplyStatus = appliedProfileSummary()
@@ -160,6 +174,8 @@ final class SettingsViewModel: ObservableObject {
         store.animationSpeed = animationSpeed
         store.maximumTargets = maximumTargets
         store.showLabels = showLabels
+        store.confirmsRiskyActions = confirmsRiskyActions
+        store.adaptsToTremor = adaptsToTremor
         store.mobilityClass = mobilityClass
         store.jerkClass = jerkClass
         NotificationCenter.default.post(name: .auphenHotkeyChanged, object: nil)

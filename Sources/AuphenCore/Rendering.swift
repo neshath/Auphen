@@ -770,7 +770,14 @@ public final class RenderingEngine {
         )
 
         addMetricRowIcon(to: rootLayer, center: CGPoint(x: frame.minX + 34, y: frame.maxY - 158), kind: .predict)
-        addText(clickTitle, to: rootLayer, frame: CGRect(x: frame.minX + 58, y: frame.maxY - 167, width: 160, height: 20), size: 16, weight: .regular, color: NSColor.white.withAlphaComponent(0.94))
+        addText(
+            interactionTiming.prompt ?? clickTitle,
+            to: rootLayer,
+            frame: CGRect(x: frame.minX + 58, y: frame.maxY - 167, width: 240, height: 20),
+            size: interactionTiming.prompt == nil ? 16 : 14,
+            weight: .regular,
+            color: NSColor.white.withAlphaComponent(0.94)
+        )
         renderProgressBar(
             in: rootLayer,
             frame: CGRect(x: frame.minX + 58, y: frame.maxY - 188, width: 216, height: 8),
