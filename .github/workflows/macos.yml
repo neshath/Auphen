@@ -26,3 +26,9 @@ jobs:
           set -o pipefail
           xcodebuild -project Auphen.xcodeproj -scheme Auphen -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGN_IDENTITY=- build | tail -40
+      - name: Start the app
+        run: |
+          "$RUNNER_TEMP/DerivedData/Build/Products/Debug/Auphen.app/Contents/MacOS/Auphen" > /tmp/auphen.log 2>&1 &
+          sleep 10
+          if ! kill -0 $!; then cat /tmp/auphen.log; exit 1; fi
+          echo "still running after 10 seconds"

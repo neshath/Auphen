@@ -106,6 +106,6 @@ jobs:
           | Linux and Omarchy | `auphen-linux-x86_64.tar.gz`, or `arm64` for ARM computers |
           | Android | `auphen-android.apk` |
 
-          None of these are signed by a store yet, so your system will ask you to confirm. The [README](https://github.com/neshath/Auphen#setting-it-up) explains how. The Windows, Linux and Android versions are new, so please report anything that does not work.
+          None of these are signed by a store yet, so your system will ask you to confirm. The [README](https://github.com/neshath/Auphen#setting-it-up) explains how. Version 2 has been tested automatically, but not yet by many people. Please report anything that does not work.
           NOTES
           gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --title "Auphen $version" --notes-file notes.md --verify-tag

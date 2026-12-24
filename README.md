@@ -21,7 +21,7 @@ Small buttons are hard to hit when you live with tremor, fatigue, injury or a mo
 
 | System | Status | Get it |
 |---|---|---|
-| **macOS** 14 or later | Works. Built and tested automatically | [Download](https://github.com/neshath/Auphen/releases) or [build it](#macos) |
+| **macOS** 14 or later | The original. The new aiming in version 2 passes its tests, but still needs trying by hand | [Download](https://github.com/neshath/Auphen/releases) or [build it](#macos) |
 | **Windows** 10 and 11 | New in version 2. Tested on Windows Server with a sample app | [Download](https://github.com/neshath/Auphen/releases) |
 | **Linux**, X11 | New in version 2. Tested with a sample app | [Download](https://github.com/neshath/Auphen/releases) |
 | **Omarchy OS**, Hyprland and Sway | New in version 2. Tested on Sway, not yet on Hyprland itself | [Set it up](#omarchy-hyprland-and-sway) |
@@ -29,7 +29,7 @@ Small buttons are hard to hit when you live with tremor, fatigue, injury or a mo
 | **GNOME on Wayland** | Not possible yet. It does not allow this kind of overlay | Log in to an X11 session instead |
 | **iPhone and iPad** | Not possible. [Here is why](docs/ios.md) | |
 
-The Windows, Linux and Android versions are young. If something does not work in an app you use, please [tell us](https://github.com/neshath/Auphen/issues/new/choose).
+Version 2 is new, and so are the Windows, Linux and Android versions. If something does not work in an app you use, please [tell us](https://github.com/neshath/Auphen/issues/new/choose).
 
 ## Using it
 
@@ -141,7 +141,7 @@ Auphen puts more than 20 years of pointing research into something you can use e
 | `android` | The Android app, in Java |
 | `docs` | [How it is built](docs/architecture.md), and where the animations come from |
 
-Every change is built on macOS, Linux, Windows and Android, then used on a real window by a simulated hand. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [list of changes](CHANGELOG.md).
+Every change is built and tested on all four systems. On Linux, Windows and Android, a simulated hand also uses the real app. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [list of changes](CHANGELOG.md).
 
 ## Sponsor Auphen
 
