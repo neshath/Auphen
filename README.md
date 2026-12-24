@@ -1,108 +1,161 @@
-# Auphen - Extending to Linux, Windows & Omarchy OS
+# Auphen - for macOS, Linux, Windows, Omarchy OS & Android
 
 ![Illustration of Auphen: glowing paths run from the cursor to small buttons, and the Save button is locked on, ready to auto-click](docs/auphen-hero.png)
 
-Auphen is a local-first macOS assistive interaction layer that makes dense desktop apps easier to control.
+Small buttons are hard to hit when you live with tremor, fatigue, injury or a motor impairment. Auphen draws a large glowing path to every button. Aim in a direction, let it lock on, and it clicks for you.
 
-Press `CTRL`, move toward a glowing path, click once, and Auphen activates the underlying UI target.
+- **Works in the apps you already use.** It finds the real buttons through each system's accessibility tools.
+- **Hands-free clicking.** Hold still and the click happens on a timer. No precise press needed.
+- **Made for shaky hands.** It smooths tremor, and adds more help when your hand shakes more.
+- **Private.** Everything stays on your device. No account, no cloud, no tracking.
 
-## Why It Exists
+## How it works
 
-Precise cursor control is hard for many people: motor impairments, tremor, fatigue, injury, or high-density professional apps all increase targeting effort. macOS Accessibility exposes many controls, but it does not give users a fast visual way to steer toward the right action.
+![Animation: a shaky hand misses the Save button. Then the dial opens, the hand aims roughly toward Save, the path locks on, and Auphen clicks it](docs/animations/how-it-works-2d.webp)
 
-Auphen turns nearby UI into large predictive paths, so the user aims directionally instead of landing exactly on a small button.
+| Under the hood | In 3D |
+|---|---|
+| ![Animation of three layers: your app, its real buttons, and the dial and paths on top. The click travels down to the real button](docs/animations/how-it-works-layers.webp) | ![3D animation of glowing paths arching from the dial to each button, then locking on to Save and pressing it](docs/animations/how-it-works-3d.webp) |
 
-## Current Demo
+## Where it runs
 
-- Native menu bar macOS app.
-- Full-screen transparent overlay above other apps.
-- Hotkey-triggered scan of the active app.
-- Curved glowing radial paths from the cursor origin.
-- Latched path highlighting and endpoint labels.
-- One-click activation of the selected target.
-- Local Accessibility scan, local OCR scan, and per-app layout prediction fallback.
-- Local-only settings and metrics.
+| System | Status | Get it |
+|---|---|---|
+| **macOS** 14 or later | Works. Built and tested automatically | [Download](https://github.com/neshath/Auphen/releases) or [build it](#macos) |
+| **Windows** 10 and 11 | New in version 2. Tested on Windows Server with a sample app | [Download](https://github.com/neshath/Auphen/releases) |
+| **Linux**, X11 | New in version 2. Tested with a sample app | [Download](https://github.com/neshath/Auphen/releases) |
+| **Omarchy OS**, Hyprland and Sway | New in version 2. Tested on Sway, not yet on Hyprland itself | [Set it up](#omarchy-hyprland-and-sway) |
+| **Android** 10 or later | New in version 2. Tested on an emulator | [Download](https://github.com/neshath/Auphen/releases) |
+| **GNOME on Wayland** | Not possible yet. It does not allow this kind of overlay | Log in to an X11 session instead |
+| **iPhone and iPad** | Not possible. [Here is why](docs/ios.md) | |
 
-## Demo Flow
+The Windows, Linux and Android versions are young. If something does not work in an app you use, please [tell us](https://github.com/neshath/Auphen/issues/new/choose).
 
-1. Grant Accessibility and Screen Recording permissions.
-2. Open Finder, Calendar, or Safari.
-3. Press `ctrl`.
-4. Move toward a glowing path.
-5. Click once near the path or endpoint.
-6. Auphen activates the real UI target and closes the overlay.
+## Using it
 
-## Privacy
+**On a computer**
 
-Auphen is designed for local-first assistive control.
+1. Tap `Ctrl` on its own. Shortcuts such as `Ctrl+C` still work as usual. On Omarchy, Hyprland and Sway, use the shortcut you choose below.
+2. Move the pointer a little from the dial, toward the button you want.
+3. Hold still until the timer fills, or click.
+4. Tap `Ctrl` again or right-click to close.
 
-- No network sockets.
-- No cloud sync.
-- No analytics SDK.
-- No telemetry uploads.
-- OCR runs locally through Apple Vision.
-- Screenshots are not uploaded.
-- Metrics are stored locally in Application Support.
+**On Android**
 
-## How It Works
+1. Turn on Auphen in Settings, Accessibility.
+2. Tap the round Auphen button at the edge of the screen.
+3. Put a finger anywhere and slide toward the button you want, then hold still.
+4. Lift your finger to cancel. Touch with two fingers to close.
 
-Auphen combines three target sources:
+**It will not click by surprise**
 
-- `Accessibility`: real controls exposed by the frontmost app through macOS Accessibility.
-- `Visual`: local OCR text targets from the frontmost window for apps with incomplete Accessibility metadata.
-- `Predicted`: app-specific layout maps for common toolbar/sidebar/control regions.
+- Nothing is clicked when the dial opens. It waits until you move.
+- After a click it waits again, so resting your hand does not click twice.
+- Risky buttons such as Delete and Send have to be chosen twice. This recognises English labels only for now.
 
-Targets are ranked using cursor motion, distance, role, confidence, and profile preferences. The overlay renders only the top-ranked candidates to keep the visual field usable.
+## Setting it up
 
-## Requirements
+### macOS
 
-- macOS 14 or later
-- Xcode 16 or later
-- Accessibility permission
-- Screen Recording permission for OCR fallback
+The download is not signed by Apple yet. The first time, open it, then go to System Settings, Privacy & Security and choose **Open Anyway**.
 
-## Build
+Auphen asks for two permissions:
+
+- **Accessibility**, to find buttons and press them.
+- **Screen Recording**, to read button labels in apps that do not describe their buttons. This stays on your Mac.
+
+To build it yourself, open `Auphen.xcodeproj` in Xcode 16 or later and press Run.
+
+### Windows
+
+Unzip the download and start `auphen.exe`. Windows may warn that the app is unknown, because it is not signed yet. Apps running as administrator can only be used if Auphen runs as administrator too.
+
+### Linux on X11
 
 ```bash
-swift test --disable-sandbox
-xcodebuild -project Auphen.xcodeproj -scheme Auphen -derivedDataPath /private/tmp/AuphenDerivedData build
+tar xzf auphen-linux-x86_64.tar.gz
+sudo install auphen /usr/local/bin/
+auphen
 ```
 
-## Run
+It needs `at-spi2-core`, which most desktops already have. Apps based on Chrome or Electron may need to be started with `--force-renderer-accessibility`.
 
-Open `Auphen.xcodeproj` in Xcode and press Run.
+### Omarchy, Hyprland and Sway
 
-The default hotkey is `Option + Space`.
+Install it as above, then start it with your desktop and choose a shortcut.
 
-## Known Limits
+```ini
+# Hyprland
+exec-once = auphen
+bind = SUPER, A, exec, auphen toggle
+```
 
-- Not every app exposes complete Accessibility metadata.
-- OCR targets improve coverage but do not yet detect every icon-only button.
-- Predicted layout targets are heuristics, not guaranteed controls.
-- Current capture uses a compatibility path that should be replaced with ScreenCaptureKit before distribution.
-- This is a demo/MVP, not a notarized production release.
+```ini
+# Sway
+exec auphen
+bindsym Mod4+a exec auphen toggle
+```
 
-## Next Technical Milestones
+### Settings
 
-- ScreenCaptureKit-based capture pipeline.
-- Lightweight local vision model for icon/button detection.
-- Per-app learned layout atlas from successful user activations.
-- Safer confirmation mode for high-risk actions.
-- Performance budget enforcement for dense UIs.
+macOS and Android have a settings screen. On Linux and Windows, edit `config.toml` in `~/.config/auphen` or `%APPDATA%\auphen`. Every option is explained in the file.
+
+## Does it help?
+
+In a simulation that runs the real Auphen code, with virtual people pointing at every button once a shaky hand is added:
+
+| Right button on the first try | Normal mouse | Auphen |
+|---|---|---|
+| News page, steady hand | 100% | 100% |
+| News page, strong tremor | 79% | 99.8% |
+| Crowded editor, strong tremor | 68% | 100% |
+| Usual time with strong tremor | 2 to 3 s | 4 to 4.5 s |
+
+So Auphen trades speed for accuracy. **These are simulated people, and real people will do worse.** Testing with people who have tremor is the most important next step. If you would like to take part, [open an issue](https://github.com/neshath/Auphen/issues/new/choose).
+
+Run it yourself: `cd desktop && cargo run --release --example simulate`
+
+## What it builds on
+
+Auphen puts more than 20 years of pointing research into something you can use every day. It draws on object pointing, the Bubble Cursor, and the area cursors made for people with motor impairments.
+
+## Known limits
+
+- Auphen can only reach buttons that an app describes. On macOS it also reads labels from the screen.
+- On very crowded screens, aiming only from the dial is less exact. Move closer to the button instead.
+- The Mac app's layout guesses for apps such as Photoshop and Blender are estimates.
+
+## What's next
+
+- Test with people who have tremor and limited hand control
+- Signed downloads for macOS and Windows
+- Risky button labels in more languages
+- A smaller, faster screen reader for macOS based on ScreenCaptureKit
+
+## For developers
+
+| Folder | What is in it |
+|---|---|
+| `Sources`, `Tests` | The macOS app, in Swift |
+| `desktop` | The Linux and Windows app, in Rust, with a core that does not depend on either |
+| `android` | The Android app, in Java |
+| `docs` | [How it is built](docs/architecture.md), and where the animations come from |
+
+Every change is built on macOS, Linux, Windows and Android, then used on a real window by a simulated hand. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [list of changes](CHANGELOG.md).
 
 ## Sponsor Auphen
 
-Small buttons are hard to hit when you live with tremor, fatigue, injury or a motor impairment. Auphen turns them into large glowing paths: aim in a direction, click once, done.
-
-It works today as a macOS demo. It runs locally, with no cloud and no telemetry.
-
 Your sponsorship will fund:
 
-- Bringing Auphen to Linux, Windows and Omarchy OS
-- Better detection of icon-only buttons
 - Testing with people who have motor impairments
-- A signed, easy-to-install macOS release
+- Signed, easy-to-install releases
+- Better detection of icon-only buttons
+- Support for more systems and languages
 
 **[Sponsor on GitHub](https://github.com/sponsors/neshath)** or **[Buy Me a Coffee](https://buymeacoffee.com/nesh3d)**
 
 Sponsoring as a company or foundation? [Open an issue](https://github.com/neshath/Auphen/issues/new?title=Sponsorship) to get in touch.
+
+## License
+
+[MIT](LICENSE). The desktop app includes the Inter font under the [SIL Open Font License](desktop/app/assets/OFL.txt).

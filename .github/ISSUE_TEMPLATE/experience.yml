@@ -1,0 +1,25 @@
+name: How it works for me
+description: Tell us how Auphen works for you, good or bad
+title: "How it works for me: "
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private medical details.
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which system?
+      options: [macOS, Windows, Linux on X11, Omarchy or Hyprland, Sway, Android]
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you try, and how did it go?
+      description: For example the app, the buttons, and what was easy or hard.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would help you most?

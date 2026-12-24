@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1280 height=720></canvas><script src=common.js></script><script>
+const T=['New','Open','Save','Share','Export','Print','Undo','Redo'],BT=T.map((t,i)=>({t,x:182+i*117,y:108,w:92,h:38})),D=[640,372],S=2,LEN=12.5;window.LEN=LEN;
+window.draw=t=>{const c=document.getElementById('c').getContext('2d');c.save();bg(c);appWindow(c,140,44,1000,560);c.fillStyle='#46566a';for(let i=0;i<3;i++){c.beginPath();c.arc(168+i*20,70,5.5,0,7);c.fill()}
+ docs(c,190,200,900,350);
+ const open=seg(t,3.7,4.3)*(1-seg(t,11.5,12.1)),grow=seg(t,4.1,5)*(1-seg(t,11.4,11.9)),aim=seg(t,5.6,7),lock=clamp((t-7.6)/2.4)*(t<10.2?1:0),done=t>=10.05;
+ const b=BT[S],flash=done?1-seg(t,10.05,11.4):0;
+ // where the hand is
+ let[sx,sy]=shake(t,t<3.4?13:9),px,py;const from=[b.x+58,b.y+34];
+ if(t<3.4){const u=seg(t,0,1);px=mix(760,from[0],u);py=mix(430,from[1],u)}else{const u=seg(t,3.6,4.4);px=mix(from[0],D[0],u);py=mix(from[1],D[1],u);const dx=b.x+b.w/2-D[0],dy=b.y+b.h/2-D[1],L=Math.hypot(dx,dy);
+  // sweep past Print and Export before settling on Save
+  const a0=Math.atan2(BT[5].y-D[1],BT[5].x-D[0]),a1=Math.atan2(dy,dx),a=mix(a0,a1,seg(t,6,7.1)),r=78*seg(t,5.1,5.7)*(1-seg(t,11.5,12.4));px+=Math.cos(a)*r;py+=Math.sin(a)*r}
+ let sel=-1;if(t>5.3&&t<11.5){const a=Math.atan2(py-D[1],px-D[0]);let m=9;BT.forEach((q,i)=>{const d=Math.abs(Math.atan2(q.y+19-D[1],q.x+46-D[0])-a);if(d<m){m=d;sel=i}})}
+ BT.forEach((q,i)=>button(c,q,i==S&&flash>0?{fill:`rgba(53,234,210,${.25+.75*flash})`,line:TEAL,lw:2.5,text:flash>.4?'#08211e':'#fff'}:{}));
+ if(grow>0){c.save();c.globalAlpha=open;const o=BT.map((_,i)=>i).filter(i=>i!=sel);if(sel>=0)o.push(sel);for(const i of o){const q=BT[i],col=q.x+46>690?VIO:q.x+46<590?TEAL:BLUE;glowPath(c,pathTo(D,q,i),clamp(grow*1.25-i*.03),col,i==sel);if(i==sel){c.save();for(const[w,a]of[[14,.16],[4,1]]){c.globalAlpha=a*open;rr(c,q.x-5,q.y-5,q.w+10,q.h+10,11);c.strokeStyle=col;c.lineWidth=w;c.stroke()}c.restore()}}c.restore()}
+ dial(c,...D,open,lock,t);
+ // misses with a normal mouse
+ for(const m of[1.55,2.65]){const a=t-m;if(a>0&&a<.75){const q=shake(m,13),x=from[0]+q[0],y=from[1]+q[1]+22;c.save();c.globalAlpha=1-a/.75;c.strokeStyle='#ff7a6b';c.lineWidth=3;c.beginPath();c.arc(x,y,8+44*a,0,7);c.stroke();c.fillStyle='#ff9b8f';c.font='600 22px Inter';c.textAlign='left';c.fillText('missed',x+30,y+34);c.restore()}}
+ if(done&&t<11.5){const a=t-10.05,q=[b.x+46,b.y+19];c.save();c.globalAlpha=1-clamp(a/.9);c.strokeStyle=TEAL;c.lineWidth=4;c.beginPath();c.arc(...q,20+110*a,0,7);c.stroke();c.restore()}
+ const k=Math.min(seg(t,3.15,3.4),1-seg(t,4.5,4.9));if(k>0){const d=t>3.6&&t<3.85;c.save();c.globalAlpha=k;rr(c,190,d?486:480,110,62,12);c.fillStyle=d?TEAL:'#e8eef5';c.fill();c.fillStyle='#0b1017';c.font='600 27px Inter';c.textAlign='center';c.fillText('Ctrl',245,(d?486:480)+40);c.restore()}
+ arrow(c,px+sx,py+sy,1.9);
+ captions(c,t,[[0,3.3,'A shaky hand misses small buttons'],[3.3,5.2,'Tap Ctrl to open the dial'],[5.2,7.5,'Aim roughly toward a button'],[7.5,10.1,'It locks on, even while you shake'],[10.1,12.4,'Then it clicks for you']]);c.restore()}
+</script>

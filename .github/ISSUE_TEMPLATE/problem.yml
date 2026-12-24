@@ -1,0 +1,27 @@
+name: Something is wrong
+description: Auphen clicked the wrong thing, could not find a button, or crashed
+title: "Problem: "
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System and Auphen version
+      placeholder: Windows 11, Auphen 2.0.0
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Which app were you using it in?
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: targets
+    attributes:
+      label: Buttons Auphen can see (Linux and Windows)
+      description: Run "auphen targets", switch to the app within 3 seconds, and paste the result. It lists button names, so check it for anything private.
+      render: text

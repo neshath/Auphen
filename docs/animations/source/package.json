@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "bundle": "esbuild 3d.js --bundle --minify --outfile=3d.bundle.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.170.0"
+  }
+}

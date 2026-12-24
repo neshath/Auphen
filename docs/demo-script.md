@@ -9,11 +9,11 @@ Auphen is a local macOS assistive control layer. It turns small desktop buttons 
 1. Open Auphen from Xcode.
 2. Open the menu bar item and verify Accessibility + Screen Recording are ready.
 3. Open Finder.
-4. Press `Option + Space`.
+4. Tap `Control`.
 5. Move toward a glowing path.
-6. Click once near the highlighted path or endpoint.
-7. The real Finder target activates and the overlay closes.
-8. Repeat once in Calendar or Safari to show cross-app behavior.
+6. Hold still until the timer fills, or click once.
+7. The real Finder target activates.
+8. Tap `Control` again to close, then repeat once in Calendar or Safari to show cross-app behavior.
 
 ## What To Say While Demoing
 

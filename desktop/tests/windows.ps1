@@ -38,7 +38,7 @@ function Expect($got, $want, $what) {
 }
 function Clicked { (Get-Content $clicks | Where-Object { $_ }) -join ',' }
 function Tap-Control { [Hand]::Key(0xA2, $true); Start-Sleep -Milliseconds 60; [Hand]::Key(0xA2, $false) }
-function Move($x, $y) { [Hand]::SetCursorPos([int]$x, [int]$y) | Out-Null }
+function Set-Hand($x, $y) { [Hand]::SetCursorPos([int]$x, [int]$y) | Out-Null }
 
 try {
     $running += Start-Process $shell "-NoProfile -File `"$PSScriptRoot\sample_app.ps1`" `"$clicks`"" -PassThru -RedirectStandardError "$work\sample.txt"
@@ -59,7 +59,7 @@ try {
     $running += Start-Process $Auphen -PassThru -RedirectStandardError "$work\app.txt" -RedirectStandardOutput "$work\out.txt"
     Start-Sleep 2
 
-    Move $cx $cy
+    Set-Hand $cx $cy
     [Hand]::Key(0xA2, $true); [Hand]::Key(0x43, $true); [Hand]::Key(0x43, $false); [Hand]::Key(0xA2, $false)
     Start-Sleep -Milliseconds 2500
     Expect (Clicked) '' 'Ctrl+C does not open the overlay'
@@ -69,7 +69,7 @@ try {
     Expect (Clicked) '' 'opening never clicks by itself'
 
     $save = $places['Save']
-    Move ($cx + ($save[0] - $cx) / 4) ($cy + ($save[1] - $cy) / 4)
+    Set-Hand ($cx + ($save[0] - $cx) / 4) ($cy + ($save[1] - $cy) / 4)
     Start-Sleep -Milliseconds 1000
     Save-Picture
     Start-Sleep -Milliseconds 1500
@@ -78,12 +78,12 @@ try {
     Expect (Clicked) 'Save' 'resting does not click again'
 
     $send = $places['Send']
-    Move $send[0] $send[1]
+    Set-Hand $send[0] $send[1]
     Start-Sleep 3
     Expect (Clicked) 'Save' 'Send asks first'
-    Move ($cx + 250) $cy
+    Set-Hand ($cx + 250) $cy
     Start-Sleep -Milliseconds 600
-    Move $send[0] $send[1]
+    Set-Hand $send[0] $send[1]
     Start-Sleep -Milliseconds 2500
     Expect (Clicked) 'Save,Send' 'coming back confirms'
     Write-Host 'all good on Windows'

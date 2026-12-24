@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1280 height=720></canvas><script src=common.js></script><script>
+const LEN=11;window.LEN=LEN;const PW=760,PH=440,T=['New','Open','Save','Share','Export','Print'],BT=T.map((t,i)=>({t,x:34+i*119,y:30,w:98,h:44}));BT.push({t:'Delete',x:34,y:366,w:98,h:44});const D=[380,232],S=2;
+const EX=[.78,.205],EY=[-.56,.265],O=[560,206];
+const P=(x,y,z)=>[O[0]+x*EX[0]+y*EY[0],O[1]+x*EX[1]+y*EY[1]-z];
+function plate(c,z,a,f){if(a<=0)return;c.save();c.globalAlpha=a;c.setTransform(EX[0],EX[1],EY[0],EY[1],O[0],O[1]-z);f(c);c.restore()}
+window.draw=t=>{const c=document.getElementById('c').getContext('2d');c.setTransform(1,0,0,1,0,0);bg(c);
+ const s=seg(t,.6,2)*(1-seg(t,9.6,10.7)),z0=-146*s-40*(1-s),z1=12*s-38*(1-s),z2=168*s-36*(1-s);
+ const a1=seg(t,1,2.2)*(1-seg(t,10,10.7)),a2=seg(t,3.2,4.2)*(1-seg(t,10,10.7)),fly=seg(t,6.6,7.5),drop=seg(t,7.5,8.3),hit=t>8.3?1-seg(t,8.3,9.7):0,grow=seg(t,3.7,4.9),lock=t<7.4?clamp((t-5.4)/1.3):0,sel=t>5.1;
+ plate(c,z0-12,1,c=>{rr(c,0,0,PW,PH,18);c.fillStyle='#070b10';c.fill()});
+ plate(c,z0,1,c=>{appWindow(c,0,0,PW,PH,18);docs(c,40,110,680,220);BT.forEach((b,i)=>button(c,b,i==S&&hit>0?{fill:`rgba(53,234,210,${hit})`,line:TEAL,lw:3,text:hit>.4?'#08211e':'#fff',size:21}:{size:21}))});
+ // guides between layers
+ if(s>.05){c.save();c.setLineDash([4,7]);c.lineWidth=1.3;for(const b of BT){const x=b.x+b.w/2,y=b.y+b.h/2;c.globalAlpha=.4*a1*s;c.strokeStyle=TEAL;c.beginPath();c.moveTo(...P(x,y,z0));c.lineTo(...P(x,y,z1));c.stroke()}c.restore()}
+ plate(c,z1,a1,c=>{rr(c,0,0,PW,PH,18);c.fillStyle='rgba(53,234,210,.045)';c.fill();c.strokeStyle='rgba(53,234,210,.4)';c.lineWidth=1.4;c.stroke();BT.forEach((b,i)=>{const u=seg(t,1.6+i*.09,2+i*.09);c.save();c.globalAlpha*=u;rr(c,b.x,b.y,b.w,b.h,8);c.fillStyle='rgba(53,234,210,.16)';c.fill();c.strokeStyle=TEAL;c.lineWidth=2.6;c.stroke();c.restore()})});
+ plate(c,z2,a2,c=>{rr(c,0,0,PW,PH,18);c.fillStyle='rgba(150,190,255,.05)';c.fill();c.strokeStyle='rgba(200,220,255,.35)';c.lineWidth=1.4;c.stroke();const o=BT.map((_,i)=>i).filter(i=>i!=S||!sel);if(sel)o.push(S);for(const i of o){const b=BT[i],x=b.x+49,col=x>430?VIO:x<330?TEAL:BLUE;glowPath(c,pathTo(D,b,i),grow,col,sel&&i==S);if(sel&&i==S){rr(c,b.x-3,b.y-3,b.w+6,b.h+6,10);c.strokeStyle=col;c.lineWidth=4;c.stroke()}}dial(c,...D,seg(t,3.4,4.1),lock,t);
+  if(t>4.8&&t<7.6){const q=shake(t,7),dx=BT[S].x+49-D[0],dy=BT[S].y+22-D[1],L=Math.hypot(dx,dy),r=76*seg(t,4.8,5.3);arrow(c,D[0]+dx/L*r+q[0],D[1]+dy/L*r+q[1],1.9)}});
+ // the press travels along the path, then down to the real button
+ const b=BT[S],e=[b.x+49,b.y+22];let q=null;if(t>6.6&&t<=7.5){const u=bez(pathTo(D,b,S),fly);q=P(u[0],u[1],z2)}else if(t>7.5&&t<8.35)q=P(e[0],e[1],mix(z2,z0,drop));
+ if(t>7.5&&t<9.4){c.save();c.globalAlpha=1-seg(t,8.6,9.4);c.strokeStyle='#fff';c.lineWidth=3;c.shadowColor=TEAL;c.shadowBlur=14;c.beginPath();c.moveTo(...P(...e,z2));c.lineTo(...P(...e,mix(z2,z0,drop)));c.stroke();c.restore()}
+ if(q){c.save();c.shadowColor=TEAL;c.shadowBlur=28;c.fillStyle='#fff';c.beginPath();c.arc(...q,9,0,7);c.fill();c.restore()}
+ const tag=(z,num,h,col,a)=>{if(a<=0)return;c.save();c.globalAlpha=a;const p=P(0,PH,z);c.fillStyle=col;c.font='600 25px Inter';c.textAlign='right';h.forEach((l,i)=>c.fillText(l,p[0]-14,p[1]-10+i*31));c.restore()};
+ const on=s*(1-seg(t,9.4,9.8));tag(z0,1,['Your app'],'#c3cfdb',on);tag(z1,2,['Its real buttons'],TEAL,on*a1);tag(z2,3,['Dial and paths'],PEARL,on*a2);
+ captions(c,t,[[.7,3.3,'Auphen finds the real buttons in your app'],[3.3,6.5,'It draws a path to each one'],[6.5,9.6,'The one you aim at gets the real click']])}
+</script>

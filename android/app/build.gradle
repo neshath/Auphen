@@ -14,6 +14,13 @@ android {
         versionName '2.0.0'
     }
 
+    buildTypes {
+        release {
+            // A test key, so the download can be installed. Replace it before publishing in a store.
+            signingConfig signingConfigs.debug
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
