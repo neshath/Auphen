@@ -1,0 +1,55 @@
+name: Linux and Windows
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a test desktop
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb openbox xcompmgr xdotool sway grim imagemagick at-spi2-core dbus dbus-x11 \
+            python3-gi gir1.2-gtk-3.0 libgtk-3-0t64
+      - run: cargo test --release
+      - run: cargo clippy --release --all-targets -- -D warnings
+      - run: cargo build --release
+      - name: Use it on X11
+        run: PATH=/usr/bin:$PATH tests/linux.sh x11
+      - name: Use it on X11 without a compositor
+        run: PATH=/usr/bin:$PATH tests/linux.sh x11-plain
+      - name: Use it on Wayland
+        run: PATH=/usr/bin:$PATH tests/linux.sh wayland
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release
+      - run: cargo clippy --release --all-targets -- -D warnings
+      - run: cargo build --release
+      - name: Use it on Windows
+        shell: pwsh
+        run: tests/windows.ps1 -Picture "$env:RUNNER_TEMP\auphen.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-picture
+          path: ${{ runner.temp }}/auphen.png
+          if-no-files-found: ignore

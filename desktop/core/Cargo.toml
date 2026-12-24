@@ -1,0 +1,7 @@
+[package]
+name = "auphen-core"
+description = "Direction-based target selection for people who find precise pointing hard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
