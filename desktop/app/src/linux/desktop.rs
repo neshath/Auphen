@@ -50,16 +50,16 @@ fn sway(node: &Value) -> Option<ActiveWindow> {
 
 /// Where the focused screen starts in the desktop's shared coordinates.
 pub fn focused_output() -> Option<Point> {
-    let (list, at): (Value, fn(&Value) -> (&Value, &Value)) = if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
-        (run("hyprctl", &["monitors", "-j"])?, |o| (&o["x"], &o["y"]))
+    let (list, place) = if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
+        (run("hyprctl", &["monitors", "-j"])?, "")
     } else if std::env::var_os("SWAYSOCK").is_some() {
-        (run("swaymsg", &["-t", "get_outputs", "-r"])?, |o| (&o["rect"]["x"], &o["rect"]["y"]))
+        (run("swaymsg", &["-t", "get_outputs", "-r"])?, "/rect")
     } else {
         return None;
     };
     let output = list.as_array()?.iter().find(|output| output["focused"] == true)?;
-    let (x, y) = at(output);
-    Some(Point::new(x.as_f64()?, y.as_f64()?))
+    let place = output.pointer(place)?;
+    Some(Point::new(place["x"].as_f64()?, place["y"].as_f64()?))
 }
 
 #[cfg(test)]
