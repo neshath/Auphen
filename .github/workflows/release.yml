@@ -25,6 +25,15 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- build | tail -20
           mkdir out
           ditto -c -k --keepParent "$RUNNER_TEMP/DerivedData/Build/Products/Release/Auphen.app" out/auphen-macos.zip
+      - name: Start the download, as a person would
+        run: |
+          ditto -x -k out/auphen-macos.zip "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/Auphen.app"
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/Auphen"
+          "$app/Contents/MacOS/Auphen" > /tmp/auphen.log 2>&1 &
+          sleep 10
+          if ! kill -0 $!; then cat /tmp/auphen.log; exit 1; fi
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: out }
 

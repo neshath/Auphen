@@ -25,6 +25,7 @@ The idea is the same: aim in a direction, lock on, click. It now works for shaky
 
 ### Fixed on macOS
 
+- The app only started from inside Xcode, because it looked for part of itself in the wrong folder.
 - App profiles for Finder, Safari, Xcode, Photoshop and Blender were never loaded.
 - Usage numbers were written to disk 30 times a second, and the averages were wrong.
 - The overlay opened on the main screen even when the pointer was on another one.

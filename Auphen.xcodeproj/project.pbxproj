@@ -540,6 +540,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = "";
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACH_O_TYPE = mh_dylib;
@@ -564,6 +565,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = "";
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACH_O_TYPE = mh_dylib;
@@ -590,6 +592,10 @@
 				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
 				INFOPLIST_FILE = Auphen/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				LSUIElement = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.Auphen;
@@ -613,6 +619,10 @@
 				ENABLE_APP_INTENTS_METADATA_EXTRACTION = NO;
 				INFOPLIST_FILE = Auphen/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				LSUIElement = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tinkerspace.Auphen;
