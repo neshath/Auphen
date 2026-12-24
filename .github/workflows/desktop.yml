@@ -46,6 +46,8 @@ jobs:
       - run: cargo build --release
       - name: Use it on Windows
         shell: pwsh
+        env:
+          AUPHEN_TEST_LOG_PICTURE: 1
         run: tests/windows.ps1 -Picture "$env:RUNNER_TEMP\auphen.png"
       - uses: actions/upload-artifact@v4
         if: always()

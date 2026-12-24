@@ -25,6 +25,12 @@ function Save-Picture {
     $map = New-Object System.Drawing.Bitmap $area.Width, $area.Height
     [System.Drawing.Graphics]::FromImage($map).CopyFromScreen(0, 0, 0, 0, $map.Size)
     $map.Save($Picture)
+    if ($env:AUPHEN_TEST_LOG_PICTURE) {
+        $small = New-Object System.Drawing.Bitmap $map, ([int]($area.Width / 2)), ([int]($area.Height / 2))
+        $stream = New-Object System.IO.MemoryStream
+        $small.Save($stream, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+        Write-Host "PICTURE:$([Convert]::ToBase64String($stream.ToArray()))"
+    }
 }
 function Expect($got, $want, $what) {
     if ("$got" -ne "$want") { Save-Picture; throw "FAILED: $what. Expected '$want', got '$got'" }
@@ -35,7 +41,7 @@ function Tap-Control { [Hand]::Key(0xA2, $true); Start-Sleep -Milliseconds 60; [
 function Move($x, $y) { [Hand]::SetCursorPos([int]$x, [int]$y) | Out-Null }
 
 try {
-    $running += Start-Process $shell "-NoProfile -File `"$PSScriptRoot\sample_app.ps1`" `"$clicks`"" -PassThru -WindowStyle Hidden
+    $running += Start-Process $shell "-NoProfile -File `"$PSScriptRoot\sample_app.ps1`" `"$clicks`"" -PassThru -RedirectStandardError "$work\sample.txt"
     Start-Sleep 6
     $running += $list = Start-Process $Auphen targets -PassThru -RedirectStandardOutput "$work\targets.txt" -RedirectStandardError "$work\errors.txt"
     $list.WaitForExit(20000) | Out-Null
@@ -83,6 +89,6 @@ try {
     Write-Host 'all good on Windows'
 }
 finally {
-    if (Test-Path "$work\app.txt") { Get-Content "$work\app.txt" | Write-Host }
+    foreach ($log in "$work\app.txt", "$work\sample.txt") { if (Test-Path $log) { Get-Content $log | Write-Host } }
     $running | Where-Object { -not $_.HasExited } | Stop-Process -Force -ErrorAction SilentlyContinue
 }

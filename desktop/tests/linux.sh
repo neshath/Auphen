@@ -49,11 +49,20 @@ else
 fi
 
 python3 "$here/sample_app.py" "$clicks" 2> "$work/app.log" &
-sleep 3
 if [ "$mode" != wayland ]; then
-  xdotool search --name "Auphen sample" windowactivate --sync windowmove 140 60
-  sleep 1
+  for _ in $(seq 40); do
+    window=$(xdotool search --name "Auphen sample" 2> /dev/null | tail -1 || true)
+    [ -z "$window" ] || break
+    sleep 0.5
+  done
+  if [ -z "$window" ]; then
+    echo "FAILED: the sample app did not start"
+    cat "$work/app.log"
+    exit 1
+  fi
+  xdotool windowactivate "$window" windowmove "$window" 140 60
 fi
+sleep 3
 
 expect() {
   if [ "$1" != "$2" ]; then
