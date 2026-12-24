@@ -1,10 +1,12 @@
 name: Release
 
-# Push a tag such as v2.0.0 to build every version and publish them together.
+# Publish a release with a new tag such as v2.0.0 on the Releases page, or push that tag.
+# This then builds every version and attaches the downloads.
 # Changing this file builds everything too, without publishing.
 on:
   push:
-    tags: ["v*"]
+    # Version 1 only runs from Xcode, so it has no downloads.
+    tags: ["v*", "!v1.*"]
     branches: ["**"]
     paths: [".github/workflows/release.yml"]
 
@@ -117,4 +119,10 @@ jobs:
 
           None of these are signed by a store yet, so your system will ask you to confirm. The [README](https://github.com/neshath/Auphen#setting-it-up) explains how. Version 2 has been tested automatically, but not yet by many people. Please report anything that does not work.
           NOTES
-          gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --title "Auphen $version" --notes-file notes.md --verify-tag
+          # The release already exists when the tag was made on the Releases page.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "Auphen $version" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "Auphen $version" --notes-file notes.md --verify-tag
+          fi
+          gh release upload "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --clobber
