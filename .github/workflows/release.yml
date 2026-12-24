@@ -1,9 +1,12 @@
 name: Release
 
 # Push a tag such as v2.0.0 to build every version and publish them together.
+# Changing this file builds everything too, without publishing.
 on:
   push:
     tags: ["v*"]
+    branches: ["**"]
+    paths: [".github/workflows/release.yml"]
 
 permissions:
   contents: read
@@ -76,6 +79,7 @@ jobs:
         with: { name: android, path: out }
 
   publish:
+    if: startsWith(github.ref, 'refs/tags/')
     needs: [macos, linux, windows, android]
     runs-on: ubuntu-24.04
     permissions:

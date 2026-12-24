@@ -15,7 +15,12 @@ expect() {
   [ "$got" = "$1" ] || fail "$2. Expected \"$1\", got \"$got\""
   echo "ok: $2"
 }
-picture() { adb exec-out screencap -p > "${AUPHEN_TEST_PICTURES:-/tmp}/$1.png"; }
+picture() {
+  local file="${AUPHEN_TEST_PICTURES:-/tmp}/$1.png"
+  adb exec-out screencap -p > "$file"
+  # Lets the picture be read from the log when files cannot be downloaded.
+  [ -z "${AUPHEN_TEST_LOG_PICTURE:-}" ] || echo "PICTURE:$(convert "$file" -resize 40% -quality 80 jpg:- | base64 -w0)"
+}
 
 adb shell settings put secure enabled_accessibility_services "$service"
 adb shell settings put secure accessibility_enabled 1
