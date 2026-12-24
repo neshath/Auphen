@@ -122,10 +122,37 @@ public struct PredictionEngine {
     }
 
     public func predict(from sample: MotionSample) -> CGPoint {
-        let t = horizon
-        let dx = sample.velocity.dx * t + 0.5 * sample.acceleration.dx * t * t + (1.0 / 6.0) * sample.jerk.dx * t * t * t
-        let dy = sample.velocity.dy * t + 0.5 * sample.acceleration.dy * t * t + (1.0 / 6.0) * sample.jerk.dy * t * t * t
-        return CGPoint(x: sample.position.x + dx, y: sample.position.y + dy)
+        // Velocity only. A few pixels of tremor produce huge acceleration and jerk values, which
+        // threw the prediction hundreds of points away and kept switching the selected target.
+        return CGPoint(
+            x: sample.position.x + sample.velocity.dx * horizon,
+            y: sample.position.y + sample.velocity.dy * horizon
+        )
+    }
+}
+
+/// Blocks auto-click after an activation until the pointer has clearly moved, so resting on a
+/// target does not click it again and again.
+public struct ActivationRearmGate: Sendable {
+    private var anchor: CGPoint?
+
+    public init() {}
+
+    public var isWaitingForMovement: Bool { anchor != nil }
+
+    public mutating func hold(at point: CGPoint) {
+        anchor = point
+    }
+
+    public mutating func release() {
+        anchor = nil
+    }
+
+    public mutating func allowsActivation(at point: CGPoint, movingAtLeast distance: CGFloat) -> Bool {
+        guard let anchor else { return true }
+        guard hypot(point.x - anchor.x, point.y - anchor.y) >= distance else { return false }
+        self.anchor = nil
+        return true
     }
 }
 

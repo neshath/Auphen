@@ -41,7 +41,9 @@ final class AppCoordinator: ObservableObject {
     private var latchedTargetID: String?
     private var dwellStartedAt: Date?
     private var autoClickedTargetID: String?
-    private var activeIntentSector: Int?
+    private var pointedTargetID: String?
+    private var rearmGate = ActivationRearmGate()
+    private let pointerSnapSelector = PointerSnapSelector()
     private var stabilizedIntentPoint: CGPoint?
     private var interactionTiming: InteractionTiming = .idle
     private var dwellCooldownUntil: Date = .distantPast
@@ -116,7 +118,8 @@ final class AppCoordinator: ObservableObject {
     func recenterOverlay() {
         guard isOverlayVisible else { return }
         overlayOrigin = currentOverlayCenter()
-        activeIntentSector = nil
+        pointedTargetID = nil
+        rearmGate.release()
         stabilizedIntentPoint = nil
         resetDwellAutomation(statusText: "Recentered")
         refreshAndRender()
@@ -143,7 +146,8 @@ final class AppCoordinator: ObservableObject {
         lastVisionTargets = []
         cachedTargets = []
         cachedScannedTargetCount = 0
-        activeIntentSector = nil
+        pointedTargetID = nil
+        rearmGate.release()
         stabilizedIntentPoint = nil
         resetDwellAutomation()
         isOverlayVisible = true
@@ -161,7 +165,8 @@ final class AppCoordinator: ObservableObject {
         lastVisualTargetCount = 0
         cachedTargets = []
         cachedScannedTargetCount = 0
-        activeIntentSector = nil
+        pointedTargetID = nil
+        rearmGate.release()
         stabilizedIntentPoint = nil
         resetDwellAutomation()
         stopOverlayClickMonitoring()
@@ -242,7 +247,6 @@ final class AppCoordinator: ObservableObject {
 
         targetsByID = Dictionary(targets.map { ($0.id, $0) }, uniquingKeysWith: { lhs, _ in lhs })
         let intentPoint = stabilizedIntentReferencePoint(cursor: cursor, origin: origin, tuning: tuning)
-        updateActiveIntentSector(intentPoint: intentPoint, origin: origin, tuning: tuning)
         let intentVector = CGVector(dx: intentPoint.x - origin.x, dy: intentPoint.y - origin.y)
         let rankingRadius = screenDistanceBudget(from: origin)
         let rankingContext = RankingContext(
@@ -266,7 +270,8 @@ final class AppCoordinator: ObservableObject {
         let targetLimit = effectiveTargetLimit(tuning: tuning)
         let candidates = ranked.isEmpty ? nearestVisibleTargets(from: intentTargets, cursor: intentPoint) : ranked
         rankedTargets = angleFollowingTargets(candidates, targetsByID: targetsByID, origin: origin, intentPoint: intentPoint, limit: targetLimit)
-        let dwellActivationTarget = updateDwellAutomation(now: now, tuning: tuning)
+        rankedTargets = promotePointedTargetIfNeeded(rankedTargets, targets: targets, origin: origin, intentPoint: intentPoint, tuning: tuning, limit: targetLimit)
+        let dwellActivationTarget = updateDwellAutomation(now: now, intentPoint: intentPoint, tuning: tuning)
         rankedTargets = promoteLatchedTargetIfNeeded(rankedTargets)
         var renderProfile = currentProfile
         renderProfile.maximumTargets = targetLimit
@@ -358,21 +363,6 @@ final class AppCoordinator: ObservableObject {
         }
 
         return filtered
-    }
-
-    private func updateActiveIntentSector(intentPoint: CGPoint, origin: CGPoint, tuning: AssistanceTuning) {
-        let dx = intentPoint.x - origin.x
-        let dy = intentPoint.y - origin.y
-        guard hypot(dx, dy) >= tuning.deadZoneRadius else { return }
-
-        let angle = atan2(dy, dx)
-        let normalizedAngle = angle < 0 ? angle + CGFloat.pi * 2 : angle
-        let sectorCount: CGFloat = tuning.intentSmoothingAlpha < 0.5 ? 12 : 16
-        let sector = Int((normalizedAngle / (CGFloat.pi * 2) * sectorCount).rounded()) % Int(sectorCount)
-        if let activeIntentSector, activeIntentSector != sector {
-            resetDwellAutomation()
-        }
-        activeIntentSector = sector
     }
 
     private func screenDistanceBudget(from origin: CGPoint) -> CGFloat {
@@ -480,7 +470,9 @@ final class AppCoordinator: ObservableObject {
         return targetsByID[best.targetID]
     }
 
-    private func updateDwellAutomation(now: Date, tuning: AssistanceTuning) -> AXTarget? {
+    private func updateDwellAutomation(now: Date, intentPoint: CGPoint, tuning: AssistanceTuning) -> AXTarget? {
+        let isRearmed = rearmGate.allowsActivation(at: intentPoint, movingAtLeast: tuning.rearmDistance)
+
         if now < dwellCooldownUntil {
             interactionTiming = InteractionTiming(statusText: "Clicked")
             return nil
@@ -488,6 +480,11 @@ final class AppCoordinator: ObservableObject {
 
         if autoClickedTargetID != nil {
             resetDwellAutomation()
+            return nil
+        }
+
+        guard isRearmed else {
+            resetDwellAutomation(statusText: "Move")
             return nil
         }
 
@@ -551,6 +548,9 @@ final class AppCoordinator: ObservableObject {
 
     private func markTargetActivated(_ target: AXTarget, statusText: String) {
         let tuning = AssistanceTuning.tuned(mobility: settingsStore.mobilityClass, jerk: settingsStore.jerkClass)
+        // A coordinate click moves the pointer onto the target, so start smoothing and waiting from there.
+        stabilizedIntentPoint = nil
+        rearmGate.hold(at: NSEvent.mouseLocation)
         dwellTargetID = target.id
         latchedTargetID = target.id
         dwellStartedAt = Date()
@@ -565,6 +565,41 @@ final class AppCoordinator: ObservableObject {
             isClicking: false,
             statusText: statusText
         )
+    }
+
+    /// Away from the dial, the control under the pointer wins over the one that best matches the angle.
+    private func promotePointedTargetIfNeeded(
+        _ ranked: [RankedTarget],
+        targets: [AXTarget],
+        origin: CGPoint,
+        intentPoint: CGPoint,
+        tuning: AssistanceTuning,
+        limit: Int
+    ) -> [RankedTarget] {
+        guard hypot(intentPoint.x - origin.x, intentPoint.y - origin.y) > tuning.controlRadius,
+              let pointed = pointerSnapSelector.select(
+                  from: targets,
+                  pointer: intentPoint,
+                  currentTargetID: pointedTargetID,
+                  ignoredRoles: currentProfile.ignoredRoles
+              )
+        else {
+            pointedTargetID = nil
+            return ranked
+        }
+
+        pointedTargetID = pointed.id
+        var reordered = ranked
+        let promoted: RankedTarget
+        if let index = reordered.firstIndex(where: { $0.targetID == pointed.id }) {
+            promoted = reordered.remove(at: index)
+        } else if let nearest = nearestVisibleTargets(from: [pointed], cursor: intentPoint).first {
+            promoted = nearest
+        } else {
+            return ranked
+        }
+        reordered.insert(promoted, at: 0)
+        return Array(reordered.prefix(limit))
     }
 
     private func promoteLatchedTargetIfNeeded(_ targets: [RankedTarget]) -> [RankedTarget] {

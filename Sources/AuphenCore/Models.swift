@@ -165,6 +165,7 @@ public struct AssistanceTuning: Hashable, Sendable {
     public var latchDelay: TimeInterval
     public var autoClickDelay: TimeInterval
     public var intentSmoothingAlpha: CGFloat
+    public var rearmDistance: CGFloat
     public var pathWidthMultiplier: CGFloat
     public var animationSpeedMultiplier: Double
 
@@ -176,6 +177,7 @@ public struct AssistanceTuning: Hashable, Sendable {
         latchDelay: TimeInterval,
         autoClickDelay: TimeInterval,
         intentSmoothingAlpha: CGFloat,
+        rearmDistance: CGFloat,
         pathWidthMultiplier: CGFloat,
         animationSpeedMultiplier: Double
     ) {
@@ -186,6 +188,7 @@ public struct AssistanceTuning: Hashable, Sendable {
         self.latchDelay = latchDelay
         self.autoClickDelay = autoClickDelay
         self.intentSmoothingAlpha = intentSmoothingAlpha
+        self.rearmDistance = rearmDistance
         self.pathWidthMultiplier = pathWidthMultiplier
         self.animationSpeedMultiplier = animationSpeedMultiplier
     }
@@ -254,6 +257,7 @@ public struct AssistanceTuning: Hashable, Sendable {
             latchDelay: baseLatchDelay + TimeInterval(jerkIndex) * 0.18,
             autoClickDelay: baseAutoClickDelay + TimeInterval(jerkIndex) * 0.28,
             intentSmoothingAlpha: smoothingAlpha,
+            rearmDistance: 12 + jerkIndex * 7,
             pathWidthMultiplier: 1.0 + mobilityIndex * 0.08 + jerkIndex * 0.10,
             animationSpeedMultiplier: max(0.42, 1.0 - Double(jerkIndex) * 0.14)
         )

@@ -43,4 +43,49 @@ final class TargetRankerTests: XCTestCase {
         XCTAssertEqual(results.first?.targetID, targetA.id)
         XCTAssertGreaterThan(results.first?.score ?? 0, results.last?.score ?? 0)
     }
+
+    func testPointerSnapPicksTheControlUnderThePointer() {
+        let targets = [makeTarget("bold", x: 100), makeTarget("italic", x: 140)]
+        let selector = PointerSnapSelector()
+
+        XCTAssertEqual(selector.select(from: targets, pointer: CGPoint(x: 154, y: 114), currentTargetID: nil)?.id, targets[1].id)
+        XCTAssertNil(selector.select(from: targets, pointer: CGPoint(x: 400, y: 400), currentTargetID: nil))
+    }
+
+    func testPointerSnapKeepsCurrentTargetThroughSmallShakes() {
+        let targets = [makeTarget("bold", x: 100), makeTarget("italic", x: 140)]
+        let selector = PointerSnapSelector()
+
+        // The controls span x 100-128 and 140-168.
+        XCTAssertEqual(selector.select(from: targets, pointer: CGPoint(x: 138, y: 114), currentTargetID: targets[0].id)?.id, targets[0].id)
+        XCTAssertEqual(selector.select(from: targets, pointer: CGPoint(x: 150, y: 114), currentTargetID: targets[0].id)?.id, targets[1].id)
+    }
+
+    func testPointerSnapPrefersNestedControlOverContainers() {
+        let page = makeTarget("page", role: "AXWebArea", x: 0, y: 0, width: 1_000, height: 800)
+        let row = makeTarget("row", role: "AXRow", x: 50, y: 90, width: 400, height: 50)
+        let link = makeTarget("link", role: "AXLink", x: 100, y: 100, width: 80, height: 28)
+        let selected = PointerSnapSelector().select(from: [page, row, link], pointer: CGPoint(x: 120, y: 110), currentTargetID: row.id)
+
+        XCTAssertEqual(selected?.id, link.id)
+    }
+
+    private func makeTarget(
+        _ name: String,
+        role: String = "AXButton",
+        x: CGFloat,
+        y: CGFloat = 100,
+        width: CGFloat = 28,
+        height: CGFloat = 28
+    ) -> AXTarget {
+        AXTarget(snapshot: AXTargetSnapshot(
+            pid: 100,
+            bundleIdentifier: "Example",
+            frame: CGRect(x: x, y: y, width: width, height: height),
+            role: role,
+            title: name,
+            identifier: name,
+            enabled: true
+        ), element: nil)
+    }
 }

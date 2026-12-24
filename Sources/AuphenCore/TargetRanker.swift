@@ -125,6 +125,68 @@ public struct TargetRanker {
     }
 }
 
+/// Picks the target the pointer is resting on or right beside. Choosing by angle alone selects a
+/// different control when several sit in the same direction, as in a crowded toolbar.
+public struct PointerSnapSelector: Sendable {
+    public var captureDistance: CGFloat
+    public var switchMargin: CGFloat
+
+    private static let containerRoles: Set<String> = ["AXGroup", "AXWebArea", "AXTable", "AXOutline", "AXBrowser"]
+
+    public init(captureDistance: CGFloat = 24, switchMargin: CGFloat = 14) {
+        self.captureDistance = captureDistance
+        self.switchMargin = switchMargin
+    }
+
+    public func select(
+        from targets: [AXTarget],
+        pointer: CGPoint,
+        currentTargetID: String?,
+        ignoredRoles: [String] = []
+    ) -> AXTarget? {
+        var best: (target: AXTarget, distance: CGFloat, area: CGFloat)?
+        var current: (target: AXTarget, distance: CGFloat)?
+
+        for target in targets {
+            let snapshot = target.snapshot
+            guard snapshot.enabled, snapshot.isVisible else { continue }
+            guard !Self.containerRoles.contains(snapshot.role), !ignoredRoles.contains(snapshot.role) else { continue }
+
+            let distance = edgeDistance(from: pointer, to: snapshot.frame)
+            guard distance <= captureDistance else { continue }
+
+            if target.id == currentTargetID {
+                current = (target, distance)
+            }
+
+            // On a tie, such as a link inside a row, prefer the smaller and more specific target.
+            let area = snapshot.frame.width * snapshot.frame.height
+            if let known = best {
+                guard distance < known.distance || (distance == known.distance && area < known.area) else { continue }
+            }
+            best = (target, distance, area)
+        }
+
+        guard let best else { return nil }
+        guard let current, current.target.id != best.target.id else { return best.target }
+
+        // Keep the current target unless the new one is clearly closer, so a small shake near a
+        // border does not switch. A target nested inside the current one may always take over.
+        let frame = best.target.snapshot.frame
+        let isNested = current.target.snapshot.frame.contains(CGPoint(x: frame.midX, y: frame.midY))
+        if !isNested, current.distance - best.distance < switchMargin {
+            return current.target
+        }
+        return best.target
+    }
+
+    private func edgeDistance(from point: CGPoint, to frame: CGRect) -> CGFloat {
+        let dx = max(frame.minX - point.x, 0, point.x - frame.maxX)
+        let dy = max(frame.minY - point.y, 0, point.y - frame.maxY)
+        return hypot(dx, dy)
+    }
+}
+
 private extension CGPoint {
     func distance(to other: CGPoint) -> Double {
         Double(hypot(other.x - x, other.y - y))
