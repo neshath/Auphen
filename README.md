@@ -123,7 +123,7 @@ Auphen puts more than 20 years of pointing research into something you can use e
 
 - Auphen can only reach buttons that an app describes. On macOS it also reads labels from the screen.
 - On very crowded screens, aiming only from the dial is less exact. Move closer to the button instead.
-- The Mac app's layout guesses for apps such as Photoshop and Blender are estimates.
+- Apps that draw their own controls, such as Photoshop and Blender, describe few of them. On macOS, Auphen can add the labels it reads there, but not icons.
 
 ## What's next
 

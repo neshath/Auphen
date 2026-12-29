@@ -86,11 +86,14 @@ public final class RenderingEngine {
         renderCursorPearl(in: rootLayer, at: cursorPosition)
 
         guard !rankedTargets.isEmpty else {
+            let foundNothing = targetsByID.isEmpty
             renderStatusHUD(
                 in: rootLayer,
                 near: cursorPosition,
-                title: "Auphen Active",
-                detail: debugMessage ?? "Move 3 px from center in any direction to map that 360-degree arc."
+                title: foundNothing ? "No buttons found" : "Auphen Active",
+                detail: debugMessage ?? (foundNothing
+                    ? "This app does not describe its buttons, or Auphen still needs the Accessibility permission."
+                    : "Move 3 px from center in any direction to map that 360-degree arc.")
             )
             return
         }
@@ -110,7 +113,7 @@ public final class RenderingEngine {
                 elapsed: elapsed,
                 speed: profile.animationSpeed
             )
-            let color = rayColor(for: target.snapshot, targetCenter: center, cursorPosition: cursorPosition, confidence: ranked.confidence, fallback: profile.pathColor.nsColor)
+            let color = rayColor(for: target.snapshot, targetCenter: center, cursorPosition: cursorPosition, confidence: ranked.confidence)
 
             renderLayeredRay(
                 in: rootLayer,
@@ -782,7 +785,7 @@ public final class RenderingEngine {
             in: rootLayer,
             frame: CGRect(x: frame.minX + 58, y: frame.maxY - 188, width: 216, height: 8),
             progress: CGFloat(max(0.04, interactionTiming.clickProgress)),
-            fillColor: source == .predicted ? violet : cyan
+            fillColor: cyan
         )
 
         addMetricRowIcon(to: rootLayer, center: CGPoint(x: frame.maxX - 88, y: frame.maxY - 46), kind: .action)
@@ -1000,8 +1003,7 @@ public final class RenderingEngine {
     }
 
     private func shouldShowLabel(for snapshot: AXTargetSnapshot, ranked: RankedTarget, index: Int) -> Bool {
-        if snapshot.source == .fallback { return index < 2 }
-        if snapshot.source == .predicted || snapshot.source == .learned { return index < 3 }
+        if snapshot.source == .learned { return index < 3 }
         return index == 0 || ranked.confidence > 0.84
     }
 
@@ -1057,11 +1059,10 @@ public final class RenderingEngine {
         for snapshot: AXTargetSnapshot,
         targetCenter: CGPoint,
         cursorPosition: CGPoint,
-        confidence: Double,
-        fallback: NSColor
+        confidence: Double
     ) -> NSColor {
-        let sourceColor = color(for: snapshot, confidence: confidence, fallback: fallback)
-        guard snapshot.source == .accessibility || snapshot.source == .predicted else { return sourceColor }
+        let sourceColor = color(for: snapshot, confidence: confidence)
+        guard snapshot.source == .accessibility else { return sourceColor }
 
         if targetCenter.x > cursorPosition.x + 48 {
             return blend(sourceColor, violet, amount: 0.62)
@@ -1102,8 +1103,8 @@ public final class RenderingEngine {
         return next
     }
 
-    private func color(for snapshot: AXTargetSnapshot, confidence: Double, fallback: NSColor) -> NSColor {
-        let base = color(for: snapshot.source, fallback: fallback)
+    private func color(for snapshot: AXTargetSnapshot, confidence: Double) -> NSColor {
+        let base = color(for: snapshot.source)
         if confidence > 0.82 {
             return NSColor(
                 calibratedRed: min(base.redComponent + 0.10, 1),
@@ -1115,18 +1116,14 @@ public final class RenderingEngine {
         return base
     }
 
-    private func color(for source: TargetSource, fallback: NSColor = NSColor(calibratedRed: 0.16, green: 0.78, blue: 1.0, alpha: 1.0)) -> NSColor {
+    private func color(for source: TargetSource) -> NSColor {
         switch source {
         case .accessibility:
             return cyan
         case .visual:
             return NSColor(calibratedRed: 0.52, green: 0.94, blue: 0.72, alpha: 1.0)
-        case .predicted:
-            return violet
         case .learned:
             return NSColor(calibratedRed: 1.0, green: 0.76, blue: 0.34, alpha: 1.0)
-        case .fallback:
-            return fallback.withAlphaComponent(0.82)
         }
     }
 
@@ -1137,12 +1134,8 @@ public final class RenderingEngine {
             prefix = ""
         case .visual:
             prefix = "Visual "
-        case .predicted:
-            prefix = "Predicted "
         case .learned:
             prefix = "Learned "
-        case .fallback:
-            prefix = "Fallback "
         }
 
         if let title = snapshot.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty, !title.hasPrefix("AX") {

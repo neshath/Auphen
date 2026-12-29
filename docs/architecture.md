@@ -17,7 +17,7 @@ The tremor level is the higher of what the person chose and what is measured whi
 | Part | macOS | Linux and Windows | Android |
 |---|---|---|---|
 | Interaction | `AuphenCore`, `AppCoordinator` | `desktop/core` | `app.auphen.core` |
-| Finding buttons | Accessibility, on-device text recognition, layout guesses | AT-SPI, UI Automation | AccessibilityNodeInfo |
+| Finding buttons | Accessibility, on-device text recognition | AT-SPI, UI Automation | AccessibilityNodeInfo |
 | Overlay | Core Animation | `tiny-skia` on X11, layer-shell or a layered window | A view in an accessibility overlay |
 | Opening it | Tap Control | Tap Ctrl, or `auphen toggle` on Wayland | A button on the screen |
 | Pressing | Accessibility, then a mouse click | Accessibility, then a mouse click | Accessibility, then a tap |
@@ -30,6 +30,7 @@ The tremor level is the higher of what the person chose and what is measured whi
 - Read the screen only while the dial is open.
 - Press the real button through accessibility first. Use a mouse click or tap only when that fails.
 - Never click without a deliberate movement.
+- Only offer buttons and labels that were really found. Never a guessed position.
 
 ## Checking it
 

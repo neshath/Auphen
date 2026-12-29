@@ -117,10 +117,6 @@ public struct TargetRanker {
             return 0.88 * confidence
         case .visual:
             return 0.74 * confidence
-        case .predicted:
-            return 0.58 * confidence
-        case .fallback:
-            return 0.42 * confidence
         }
     }
 }

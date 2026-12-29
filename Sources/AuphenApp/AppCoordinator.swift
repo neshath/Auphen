@@ -9,7 +9,6 @@ final class AppCoordinator: ObservableObject {
     let metricsStore: MetricsStore
     let accessibilityService: AccessibilityService
     let targetCache: AccessibilityTargetCache
-    let layoutScanner: LayoutMappingScanner
     let visionScanner: VisionTargetScanner
     let motionEngine: MotionEngine
     let targetRanker: TargetRanker
@@ -26,7 +25,6 @@ final class AppCoordinator: ObservableObject {
     @Published private(set) var isDebugOverlayVisible: Bool = false
 
     private var motionTimer: DispatchSourceTimer?
-    private var lastPredictedTargetCount: Int = 0
     private var lastVisualTargetCount: Int = 0
     private var lastVisionTargets: [AXTarget] = []
     private var lastVisionScanAt: Date = .distantPast
@@ -57,7 +55,6 @@ final class AppCoordinator: ObservableObject {
         self.accessibilityService = AccessibilityService()
         self.targetCache = AccessibilityTargetCache(scanner: accessibilityService)
         self.targetCache.refreshInterval = 1.0
-        self.layoutScanner = LayoutMappingScanner()
         self.visionScanner = VisionTargetScanner()
         self.motionEngine = MotionEngine()
         self.targetRanker = TargetRanker()
@@ -267,11 +264,11 @@ final class AppCoordinator: ObservableObject {
         confirmationGate.expire(at: snapshot.sample.timestamp)
         let tuning = currentTuning()
         let isDwellTracking = dwellStartedAt != nil && autoClickedTargetID == nil
-        let shouldRefreshTargets = (now.timeIntervalSince(lastTargetRefreshAt) >= 0.16 && !isDwellTracking) || cachedTargets.isEmpty
+        let shouldRefreshTargets = now.timeIntervalSince(lastTargetRefreshAt) >= 0.16 && !isDwellTracking
         if shouldRefreshTargets {
             refreshProfile()
             lastTargetRefreshAt = now
-            cachedTargets = refreshTargets(near: cursor)
+            cachedTargets = refreshTargets()
         }
         let targets = cachedTargets
 
@@ -329,18 +326,17 @@ final class AppCoordinator: ObservableObject {
         }
     }
 
-    private func refreshTargets(near cursor: CGPoint) -> [AXTarget] {
+    /// Only what the app describes and text read from the screen. A guessed position is never offered,
+    /// because the timer would click it.
+    private func refreshTargets() -> [AXTarget] {
         let bundleIdentifier = activeProfileIdentifier()
         let cacheKey = targetCache.makeKey(bundleIdentifier: bundleIdentifier)
         let scannedTargets = targetCache.targets(for: cacheKey, forceRefresh: false)
-        let predictedTargets = shouldUseLayoutPredictions(realTargetCount: scannedTargets.count) ? layoutScanner.scanPredictedTargets() : []
-        let visualTargets = scanVisionTargetsIfNeeded(realTargetCount: scannedTargets.count, predictedTargetCount: predictedTargets.count)
-        lastPredictedTargetCount = predictedTargets.count
+        let visualTargets = scanVisionTargetsIfNeeded(realTargetCount: scannedTargets.count)
         lastVisualTargetCount = visualTargets.count
         cachedScannedTargetCount = scannedTargets.count
 
-        let mergedTargets = TargetGraph.merge(accessibilityTargets: scannedTargets, predictedTargets: predictedTargets, visualTargets: visualTargets)
-        return accessibilityService.isTrusted && mergedTargets.isEmpty ? emergencyScreenTargets(near: cursor) : mergedTargets
+        return TargetGraph.merge(accessibilityTargets: scannedTargets, visualTargets: visualTargets)
     }
 
     private func performanceTargetLimit() -> Int {
@@ -492,10 +488,8 @@ final class AppCoordinator: ObservableObject {
             sourceBoost = 0.16
         case .visual:
             sourceBoost = 0.10
-        case .predicted, .learned:
+        case .learned:
             sourceBoost = 0.06
-        case .fallback:
-            sourceBoost = 0.02
         }
         return Double(dot) + sourceBoost + ranked.score * 0.18
     }
@@ -768,28 +762,13 @@ final class AppCoordinator: ObservableObject {
         return selected
     }
 
-    private func shouldUseLayoutPredictions(realTargetCount: Int) -> Bool {
-        guard accessibilityService.isTrusted else { return false }
-
-        let appName = NSWorkspace.shared.frontmostApplication?.localizedName?.lowercased() ?? ""
-        let bundleIdentifier = NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.lowercased() ?? ""
-        let canvasHeavyApps = ["blender", "photoshop", "figma", "unity", "unreal", "resolve"]
-
-        if canvasHeavyApps.contains(where: { appName.contains($0) || bundleIdentifier.contains($0) }) {
-            return true
-        }
-
-        // When AX is rich, predictions become visual noise. Use them only to fill sparse maps.
-        return realTargetCount < 24
-    }
-
-    private func scanVisionTargetsIfNeeded(realTargetCount: Int, predictedTargetCount: Int) -> [AXTarget] {
+    private func scanVisionTargetsIfNeeded(realTargetCount: Int) -> [AXTarget] {
         guard accessibilityService.isTrusted else { return [] }
 
         let appName = NSWorkspace.shared.frontmostApplication?.localizedName?.lowercased() ?? ""
         let bundleIdentifier = NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.lowercased() ?? ""
         let canvasHeavyApps = ["blender", "photoshop", "figma", "unity", "unreal", "resolve"]
-        let shouldScan = realTargetCount < 48 || predictedTargetCount > 0 || canvasHeavyApps.contains { appName.contains($0) || bundleIdentifier.contains($0) }
+        let shouldScan = realTargetCount < 48 || canvasHeavyApps.contains { appName.contains($0) || bundleIdentifier.contains($0) }
         guard shouldScan else {
             lastVisionTargets = []
             return []
@@ -828,45 +807,17 @@ final class AppCoordinator: ObservableObject {
             .map { $0 }
     }
 
-    private func emergencyScreenTargets(near cursor: CGPoint) -> [AXTarget] {
-        let screenFrame = NSScreen.screens.first(where: { $0.frame.contains(cursor) })?.frame ?? NSScreen.main?.frame ?? .zero
-        let points: [(String, CGPoint)] = [
-            ("Screen Top Left", CGPoint(x: screenFrame.minX + 140, y: screenFrame.maxY - 90)),
-            ("Screen Top Center", CGPoint(x: screenFrame.midX, y: screenFrame.maxY - 90)),
-            ("Screen Top Right", CGPoint(x: screenFrame.maxX - 140, y: screenFrame.maxY - 90)),
-            ("Screen Center", CGPoint(x: screenFrame.midX, y: screenFrame.midY)),
-            ("Screen Lower Left", CGPoint(x: screenFrame.minX + 180, y: screenFrame.minY + 180)),
-            ("Screen Lower Right", CGPoint(x: screenFrame.maxX - 180, y: screenFrame.minY + 180))
-        ]
-
-        return points.map { title, point in
-            let frame = CGRect(x: point.x - 20, y: point.y - 20, width: 40, height: 40)
-            let snapshot = AXTargetSnapshot(
-                pid: ProcessInfo.processInfo.processIdentifier,
-                bundleIdentifier: "Auphen.EmergencyFallback",
-                frame: frame,
-                role: "AXButton",
-                title: title,
-                identifier: "emergency.\(title.replacingOccurrences(of: " ", with: "-").lowercased())",
-                enabled: true,
-                source: .fallback,
-                confidence: 0.35
-            )
-            return AXTarget(snapshot: snapshot, element: nil)
-        }
-    }
-
     private func accessibilityDebugMessage(scannedTargets: Int, renderedTargets: Int) -> String {
         let diagnostics = accessibilityService.lastDiagnostics
-        let fallback = diagnostics.fallbackReason.map { " fallback=\($0)" } ?? ""
+        let emptyReason = diagnostics.emptyReason.map { " empty=\($0)" } ?? ""
         let mode: String
         if !diagnostics.isTrusted {
             mode = "permission-needed"
-        } else if diagnostics.isUsingFallback || diagnostics.acceptedTargetCount == 0 {
-            mode = "fallback"
+        } else if diagnostics.acceptedTargetCount == 0 {
+            mode = "empty"
         } else {
             mode = "real"
         }
-        return "mode=\(mode) trusted=\(diagnostics.isTrusted) app=\(diagnostics.appName) roots=\(diagnostics.rootCount) visited=\(diagnostics.visitedCount) accepted=\(diagnostics.acceptedTargetCount) predicted=\(lastPredictedTargetCount) visual=\(lastVisualTargetCount) fallbackTargets=\(diagnostics.fallbackTargetCount) scanned=\(scannedTargets) rendered=\(renderedTargets)\(fallback)"
+        return "mode=\(mode) trusted=\(diagnostics.isTrusted) app=\(diagnostics.appName) roots=\(diagnostics.rootCount) visited=\(diagnostics.visitedCount) accepted=\(diagnostics.acceptedTargetCount) visual=\(lastVisualTargetCount) scanned=\(scannedTargets) rendered=\(renderedTargets)\(emptyReason)"
     }
 }

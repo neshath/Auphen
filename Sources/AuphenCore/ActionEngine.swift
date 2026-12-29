@@ -23,7 +23,7 @@ public final class ActionEngine: ActionPerforming {
                 try press(element: element)
                 return
             } catch {
-                // Predicted, canvas, and stubborn custom controls still need coordinate activation.
+                // Canvas and stubborn custom controls still need coordinate activation.
             }
         }
 

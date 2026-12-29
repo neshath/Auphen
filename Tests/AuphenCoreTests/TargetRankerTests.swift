@@ -70,13 +70,24 @@ final class TargetRankerTests: XCTestCase {
         XCTAssertEqual(selected?.id, link.id)
     }
 
+    func testOnlyTargetsThatWereFoundAreOffered() {
+        XCTAssertTrue(TargetGraph.merge(accessibilityTargets: [], visualTargets: []).isEmpty, "nothing is made up for an app without buttons")
+
+        let button = makeTarget("Save", x: 100)
+        let itsLabel = makeTarget("Save", x: 104, source: .visual)
+        let otherLabel = makeTarget("Export", x: 300, source: .visual)
+        let merged = TargetGraph.merge(accessibilityTargets: [button], visualTargets: [itsLabel, otherLabel])
+        XCTAssertEqual(merged.map(\.id), [button.id, otherLabel.id])
+    }
+
     private func makeTarget(
         _ name: String,
         role: String = "AXButton",
         x: CGFloat,
         y: CGFloat = 100,
         width: CGFloat = 28,
-        height: CGFloat = 28
+        height: CGFloat = 28,
+        source: TargetSource = .accessibility
     ) -> AXTarget {
         AXTarget(snapshot: AXTargetSnapshot(
             pid: 100,
@@ -85,7 +96,8 @@ final class TargetRankerTests: XCTestCase {
             role: role,
             title: name,
             identifier: name,
-            enabled: true
+            enabled: true,
+            source: source
         ), element: nil)
     }
 }

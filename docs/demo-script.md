@@ -17,13 +17,13 @@ Auphen is a local macOS assistive control layer. It turns small desktop buttons 
 
 ## What To Say While Demoing
 
-“The app scans the active desktop UI locally. It prefers real macOS Accessibility controls, augments incomplete apps with local OCR, and falls back to layout prediction. The user does not need to hit the button exactly; they move toward the path, Auphen latches the intent, and one click activates the target.”
+“The app scans the active desktop UI locally. It uses real macOS Accessibility controls, and adds labels read by local OCR in incomplete apps. It never guesses. The user does not need to hit the button exactly; they move toward the path, Auphen latches the intent, and one click activates the target.”
 
 ## Best Apps To Demo
 
 - Finder: strongest native Accessibility coverage.
-- Calendar: good visual proof for layout prediction and large target paths.
-- Safari: useful to show OCR and predicted targets, but some web content remains incomplete.
+- Calendar: good visual proof for large target paths.
+- Safari: useful to show OCR targets, but some web content remains incomplete.
 
 ## Avoid In The Live Demo
 

@@ -14,9 +14,8 @@ public struct AccessibilityScanDiagnostics: Sendable {
     public let rootCount: Int
     public let visitedCount: Int
     public let acceptedTargetCount: Int
-    public let fallbackTargetCount: Int
-    public let isUsingFallback: Bool
-    public let fallbackReason: String?
+    /// Why nothing was found, when nothing was.
+    public let emptyReason: String?
 
     public init(
         isTrusted: Bool,
@@ -25,9 +24,7 @@ public struct AccessibilityScanDiagnostics: Sendable {
         rootCount: Int,
         visitedCount: Int,
         acceptedTargetCount: Int,
-        fallbackTargetCount: Int,
-        isUsingFallback: Bool,
-        fallbackReason: String?
+        emptyReason: String?
     ) {
         self.isTrusted = isTrusted
         self.appName = appName
@@ -35,9 +32,7 @@ public struct AccessibilityScanDiagnostics: Sendable {
         self.rootCount = rootCount
         self.visitedCount = visitedCount
         self.acceptedTargetCount = acceptedTargetCount
-        self.fallbackTargetCount = fallbackTargetCount
-        self.isUsingFallback = isUsingFallback
-        self.fallbackReason = fallbackReason
+        self.emptyReason = emptyReason
     }
 
     public static let empty = AccessibilityScanDiagnostics(
@@ -47,9 +42,7 @@ public struct AccessibilityScanDiagnostics: Sendable {
         rootCount: 0,
         visitedCount: 0,
         acceptedTargetCount: 0,
-        fallbackTargetCount: 0,
-        isUsingFallback: false,
-        fallbackReason: "Not scanned"
+        emptyReason: "Not scanned"
     )
 }
 
@@ -115,9 +108,7 @@ public final class AccessibilityService: AccessibilityScanning {
                 rootCount: 0,
                 visitedCount: 0,
                 acceptedTargetCount: 0,
-                fallbackTargetCount: 0,
-                isUsingFallback: false,
-                fallbackReason: "Accessibility permission not trusted"
+                emptyReason: "Accessibility permission not trusted"
             ))
             return []
         }
@@ -130,9 +121,7 @@ public final class AccessibilityService: AccessibilityScanning {
                 rootCount: 0,
                 visitedCount: 0,
                 acceptedTargetCount: 0,
-                fallbackTargetCount: 0,
-                isUsingFallback: false,
-                fallbackReason: "No app available for scanning"
+                emptyReason: "No app available for scanning"
             ))
             return []
         }
@@ -153,34 +142,16 @@ public final class AccessibilityService: AccessibilityScanning {
             )
         }
 
-        if !collected.isEmpty {
-            setDiagnostics(.init(
-                isTrusted: trusted,
-                appName: app.localizedName ?? "Unknown",
-                bundleIdentifier: app.bundleIdentifier,
-                rootCount: roots.count,
-                visitedCount: visitedCount,
-                acceptedTargetCount: collected.count,
-                fallbackTargetCount: 0,
-                isUsingFallback: false,
-                fallbackReason: nil
-            ))
-            return collected
-        }
-
-        let fallback = fallbackTargets(for: app)
         setDiagnostics(.init(
             isTrusted: trusted,
             appName: app.localizedName ?? "Unknown",
             bundleIdentifier: app.bundleIdentifier,
             rootCount: roots.count,
             visitedCount: visitedCount,
-            acceptedTargetCount: 0,
-            fallbackTargetCount: fallback.count,
-            isUsingFallback: true,
-            fallbackReason: fallback.isEmpty ? "No AX targets and no window fallback" : "No accepted AX targets"
+            acceptedTargetCount: collected.count,
+            emptyReason: collected.isEmpty ? "The app describes no controls" : nil
         ))
-        return fallback
+        return collected
     }
 
     private func appForScanning() -> NSRunningApplication? {
@@ -380,40 +351,6 @@ public final class AccessibilityService: AccessibilityScanning {
         copyValueAttribute(element, attribute) as? Bool
     }
 
-    private func fallbackTargets(for app: NSRunningApplication) -> [AXTarget] {
-        guard let windowFrame = frontmostWindowFrame(for: app.processIdentifier) else { return [] }
-        guard !looksLikeDesktopFrame(windowFrame) else { return [] }
-
-        let candidates: [(String, String, CGPoint)] = [
-            ("Close", "AXButton", CGPoint(x: windowFrame.minX + 20, y: windowFrame.maxY - 24)),
-            ("Minimize", "AXButton", CGPoint(x: windowFrame.minX + 42, y: windowFrame.maxY - 24)),
-            ("Zoom", "AXButton", CGPoint(x: windowFrame.minX + 64, y: windowFrame.maxY - 24)),
-            ("Toolbar Left", "AXToolbarButton", CGPoint(x: windowFrame.minX + 120, y: windowFrame.maxY - 28)),
-            ("Toolbar Center", "AXSearchField", CGPoint(x: windowFrame.midX, y: windowFrame.maxY - 28)),
-            ("Toolbar Right", "AXToolbarButton", CGPoint(x: windowFrame.maxX - 90, y: windowFrame.maxY - 28)),
-            ("Content Center", "AXGroup", CGPoint(x: windowFrame.midX, y: windowFrame.midY)),
-            ("Content Lower", "AXGroup", CGPoint(x: windowFrame.midX, y: windowFrame.minY + windowFrame.height * 0.28))
-        ]
-
-        return candidates.map { title, role, point in
-            let frame = CGRect(x: point.x - 18, y: point.y - 18, width: 36, height: 36)
-            let snapshot = AXTargetSnapshot(
-                pid: app.processIdentifier,
-                bundleIdentifier: app.bundleIdentifier,
-                frame: frame,
-                role: role,
-                title: title,
-                identifier: "fallback.\(title.replacingOccurrences(of: " ", with: "-").lowercased())",
-                enabled: true
-            )
-            return AXTarget(snapshot: snapshot, element: nil)
-        }
-    }
-
-    private func frontmostWindowFrame(for pid: pid_t) -> CGRect? {
-        topWindowFrame(for: pid)
-    }
-
     private func topWindowOwnerPID(excluding excludedPID: Int32) -> pid_t? {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let windowInfo = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
@@ -433,36 +370,6 @@ public final class AccessibilityService: AccessibilityScanning {
         return nil
     }
 
-    private func topWindowFrame(for pid: pid_t) -> CGRect? {
-        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        guard let windowInfo = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
-
-        for window in windowInfo {
-            guard
-                let ownerPID = window[kCGWindowOwnerPID as String] as? pid_t,
-                ownerPID == pid,
-                isCandidateWindow(window),
-                let frame = appKitFrame(from: window)
-            else {
-                continue
-            }
-
-            return frame
-        }
-
-        return nil
-    }
-
-    private func looksLikeDesktopFrame(_ frame: CGRect) -> Bool {
-        guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(frame) }) ?? NSScreen.main else {
-            return false
-        }
-
-        let widthRatio = frame.width / max(screen.frame.width, 1)
-        let heightRatio = frame.height / max(screen.frame.height, 1)
-        return widthRatio > 0.92 && heightRatio > 0.82
-    }
-
     private func isCandidateWindow(_ window: [String: Any]) -> Bool {
         guard
             let layer = window[kCGWindowLayer as String] as? Int,
@@ -477,21 +384,6 @@ public final class AccessibilityService: AccessibilityScanning {
         }
 
         return true
-    }
-
-    private func appKitFrame(from window: [String: Any]) -> CGRect? {
-        guard
-            let bounds = window[kCGWindowBounds as String] as? [String: Any],
-            let x = number(bounds["X"]),
-            let y = number(bounds["Y"]),
-            let width = number(bounds["Width"]),
-            let height = number(bounds["Height"])
-        else {
-            return nil
-        }
-
-        let screenMaxY = NSScreen.screens.map(\.frame.maxY).max() ?? (NSScreen.main?.frame.maxY ?? height)
-        return CGRect(x: x, y: screenMaxY - y - height, width: width, height: height)
     }
 
     private func number(_ value: Any?) -> CGFloat? {

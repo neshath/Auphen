@@ -5,9 +5,7 @@ import AppKit
 public enum TargetSource: String, Codable, Hashable, Sendable {
     case accessibility
     case visual
-    case predicted
     case learned
-    case fallback
 }
 
 public struct AXTargetSnapshot: Identifiable, Codable, Hashable, Sendable {

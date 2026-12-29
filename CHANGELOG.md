@@ -21,6 +21,7 @@ The idea is the same: aim in a direction, lock on, click. It now works for shaky
 
 - Nothing is clicked until you move, both when the dial opens and after each click.
 - Risky buttons such as Delete and Send have to be chosen twice.
+- The Mac app no longer guesses where buttons might be. When an app described few of them, it offered spots such as the middle of the toolbar or the close button, and the timer could click them.
 - Only a tap of Control on its own opens the overlay. `Control-C` and other shortcuts no longer do.
 
 ### Fixed on macOS
@@ -29,6 +30,7 @@ The idea is the same: aim in a direction, lock on, click. It now works for shaky
 - App profiles for Finder, Safari, Xcode, Photoshop and Blender were never loaded.
 - Usage numbers were written to disk 30 times a second, and the averages were wrong.
 - The overlay opened on the main screen even when the pointer was on another one.
+- The dial now says when it finds no buttons.
 
 ## 1.0.0
 

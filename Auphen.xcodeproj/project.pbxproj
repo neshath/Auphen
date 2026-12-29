@@ -25,7 +25,6 @@
 		B100000000000000000008 /* TargetCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000008 /* TargetCache.swift */; };
 		B100000000000000000009 /* TargetRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000009 /* TargetRanker.swift */; };
 		B1000000000000000000A1 /* InteractionSafety.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000A1 /* InteractionSafety.swift */; };
-		B100000000000000000010 /* LayoutMappingScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000010 /* LayoutMappingScanner.swift */; };
 		B100000000000000000011 /* TargetGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000011 /* TargetGraph.swift */; };
 		B100000000000000000012 /* VisionTargetScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000012 /* VisionTargetScanner.swift */; };
 		B100000000000000000013 /* BrandAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000000000000000013 /* BrandAssets.swift */; };
@@ -110,7 +109,6 @@
 		B200000000000000000008 /* TargetCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetCache.swift; sourceTree = "<group>"; };
 		B200000000000000000009 /* TargetRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetRanker.swift; sourceTree = "<group>"; };
 		B2000000000000000000A1 /* InteractionSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionSafety.swift; sourceTree = "<group>"; };
-		B200000000000000000010 /* LayoutMappingScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMappingScanner.swift; sourceTree = "<group>"; };
 		B200000000000000000011 /* TargetGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetGraph.swift; sourceTree = "<group>"; };
 		B200000000000000000012 /* VisionTargetScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionTargetScanner.swift; sourceTree = "<group>"; };
 		B200000000000000000013 /* BrandAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandAssets.swift; sourceTree = "<group>"; };
@@ -253,7 +251,6 @@
 				B200000000000000000001 /* AccessibilityService.swift */,
 				B200000000000000000002 /* ActionEngine.swift */,
 				B200000000000000000013 /* BrandAssets.swift */,
-				B200000000000000000010 /* LayoutMappingScanner.swift */,
 				B200000000000000000003 /* Models.swift */,
 				B200000000000000000004 /* MotionEngine.swift */,
 				B200000000000000000005 /* MetricsStore.swift */,
@@ -429,7 +426,6 @@
 				B100000000000000000001 /* AccessibilityService.swift in Sources */,
 				B100000000000000000002 /* ActionEngine.swift in Sources */,
 				B100000000000000000013 /* BrandAssets.swift in Sources */,
-				B100000000000000000010 /* LayoutMappingScanner.swift in Sources */,
 				B100000000000000000003 /* Models.swift in Sources */,
 				B100000000000000000004 /* MotionEngine.swift in Sources */,
 				B100000000000000000005 /* MetricsStore.swift in Sources */,
