@@ -8,9 +8,21 @@ import java.util.Set;
 public final class Safety {
     private static final Set<String> FIRST_WORDS = Set.of("delete", "remove", "erase", "discard", "send", "submit", "pay",
             "buy", "purchase", "transfer", "publish", "post", "uninstall", "format", "reset", "restart", "quit", "overwrite",
-            "replace", "unsubscribe");
+            "replace", "unsubscribe", "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen",
+            "remover", "effacer", "descartar", "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer",
+            "bezahlen", "comprar", "acheter", "kaufen", "transferir", "transférer", "überweisen", "publicar", "publier",
+            "veröffentlichen", "desinstalar", "désinstaller", "deinstallieren", "formatear", "formater", "formatieren",
+            "formatar", "restablecer", "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer", "neustarten",
+            "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser", "überschreiben", "sobrescrever", "reemplazar",
+            "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen", "abmelden", "déconnexion", "éteindre",
+            "herunterfahren", "desligar", "bestellen");
     private static final List<String> PHRASES = List.of("move to trash", "empty trash", "move to bin", "empty bin",
-            "sign out", "log out", "shut down", "don't save", "place order", "clear all");
+            "sign out", "log out", "shut down", "don't save", "place order", "clear all", "mover a la papelera",
+            "vaciar papelera", "cerrar sesión", "no guardar", "confirmar pedido", "cancelar suscripción",
+            "mettre à la corbeille", "vider la corbeille", "se déconnecter", "ne pas enregistrer", "passer commande",
+            "se désabonner", "in den papierkorb", "papierkorb leeren", "nicht speichern", "mover para a lixeira",
+            "esvaziar lixeira", "encerrar sessão", "não salvar", "não guardar", "fazer pedido", "cancelar inscrição",
+            "tout effacer", "alles löschen", "limpar tudo");
 
     private Safety() {
     }

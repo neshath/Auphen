@@ -1,12 +1,23 @@
 use crate::Point;
 
-const RISKY_FIRST_WORDS: [&str; 20] = [
+const RISKY_FIRST_WORDS: [&str; 81] = [
     "delete", "remove", "erase", "discard", "send", "submit", "pay", "buy", "purchase", "transfer", "publish", "post",
     "uninstall", "format", "reset", "restart", "quit", "overwrite", "replace", "unsubscribe",
+    "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen", "remover", "effacer", "descartar",
+    "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer", "bezahlen", "comprar", "acheter", "kaufen",
+    "transferir", "transférer", "überweisen", "publicar", "publier", "veröffentlichen", "desinstalar", "désinstaller",
+    "deinstallieren", "formatear", "formater", "formatieren", "formatar", "restablecer", "réinitialiser", "zurücksetzen",
+    "redefinir", "reiniciar", "redémarrer", "neustarten", "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser",
+    "überschreiben", "sobrescrever", "reemplazar", "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen",
+    "abmelden", "déconnexion", "éteindre", "herunterfahren", "desligar", "bestellen",
 ];
-const RISKY_PHRASES: [&str; 10] = [
+const RISKY_PHRASES: [&str; 35] = [
     "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out", "shut down", "don't save",
-    "place order", "clear all",
+    "place order", "clear all", "mover a la papelera", "vaciar papelera", "cerrar sesión", "no guardar",
+    "confirmar pedido", "cancelar suscripción", "mettre à la corbeille", "vider la corbeille", "se déconnecter",
+    "ne pas enregistrer", "passer commande", "se désabonner", "in den papierkorb", "papierkorb leeren",
+    "nicht speichern", "mover para a lixeira", "esvaziar lixeira", "encerrar sessão", "não salvar", "não guardar",
+    "fazer pedido", "cancelar inscrição", "tout effacer", "alles löschen", "limpar tudo",
 ];
 
 /// Whether a button is hard to undo. Only short titles count, so a headline is not treated as a button.
@@ -168,6 +179,74 @@ impl TremorEstimator {
         // Fast aiming movements are not tremor. Only learn while the hand is roughly still.
         if travel < 10.0 + measured * 2.0 {
             self.amplitude += (measured - self.amplitude) * 0.08;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_risky;
+
+    #[test]
+    fn short_titles_in_several_languages() {
+        for title in [
+            "Delete",
+            "Send",
+            "Eliminar",
+            "Borrar",
+            "Supprimer",
+            "Löschen",
+            "LÖSCHEN",
+            "Excluir",
+            "Apagar",
+            "Enviar",
+            "Envoyer",
+            "Senden",
+            "Cerrar sesión",
+            "Se déconnecter",
+            "Abmelden",
+            "Sair",
+            "Pagar",
+            "Payer",
+            "Bezahlen",
+            "Comprar",
+            "Acheter",
+            "Kaufen",
+            "Confirmar pedido",
+            "Passer commande",
+            "Bestellen",
+            "Vaciar papelera",
+            "Vider la corbeille",
+            "Papierkorb leeren",
+            "No guardar",
+            "Ne pas enregistrer",
+            "Nicht speichern",
+            "Não salvar",
+            "Éteindre",
+        ] {
+            assert!(is_risky(title), "{title}");
+        }
+    }
+
+    #[test]
+    fn headlines_and_safe_words_are_ignored() {
+        for title in [
+            "Save",
+            "Close",
+            "Cerrar",
+            "Confirmar",
+            "Se",
+            "Bestellungen",
+            "Enviado",
+            "Suppression",
+            "Sender details",
+            "Send troops to the border, minister says",
+            "Eliminar no es una opción, dice el ministro",
+            "Supprimer n'est pas une solution selon le ministre",
+            "Löschen ist keine Option für das Ministerium",
+            "Excluir agora não é política do governo, diz ministro",
+        ] {
+            assert!(!is_risky(title), "{title}");
         }
     }
 }

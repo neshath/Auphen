@@ -87,17 +87,20 @@ fn opening_never_clicks_until_the_pointer_moves() {
 
 #[test]
 fn risky_buttons_need_a_second_choice() {
-    let targets = [button("Delete", 200.0, 540.0), button("Save", 1700.0, 540.0)];
     let at = |dx: f64| Point::new(960.0 + dx, 540.0);
-    let mut engine = opened(Config::default());
-    let mut clock = 0.0;
-    assert!(hold(&mut engine, &targets, at(-60.0), 0.0, &mut clock, 6.0).is_empty(), "first choice only asks");
-    assert!(hold(&mut engine, &targets, at(0.0), 0.0, &mut clock, 0.5).is_empty());
-    let clicks = hold(&mut engine, &targets, at(-60.0), 0.0, &mut clock, 3.0);
-    assert_eq!(clicks.first().map(|c| c.0), Some(0));
+    for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"] {
+        let targets = [button(title, 200.0, 540.0), button("Save", 1700.0, 540.0)];
+        let mut engine = opened(Config::default());
+        let mut clock = 0.0;
+        assert!(hold(&mut engine, &targets, at(-60.0), 0.0, &mut clock, 6.0).is_empty(), "first choice only asks for {title}");
+        assert!(hold(&mut engine, &targets, at(0.0), 0.0, &mut clock, 0.5).is_empty());
+        let clicks = hold(&mut engine, &targets, at(-60.0), 0.0, &mut clock, 3.0);
+        assert_eq!(clicks.first().map(|c| c.0), Some(0), "{title}");
+    }
 
+    let targets = [button("Delete", 200.0, 540.0), button("Save", 1700.0, 540.0)];
     let mut trusting = opened(Config { confirm_risky: false, ..Config::default() });
-    clock = 0.0;
+    let mut clock = 0.0;
     assert_eq!(hold(&mut trusting, &targets, at(-60.0), 0.0, &mut clock, 3.0).len(), 1);
 }
 
@@ -137,10 +140,20 @@ fn snapping_keeps_the_current_target_and_prefers_nested_ones() {
 
 #[test]
 fn risky_words() {
-    for title in ["Delete", "Send", "Move to Trash", "Don\u{2019}t Save", "Empty Trash\u{2026}", "Place order"] {
+    for title in [
+        "Delete", "Send", "Move to Trash", "Don\u{2019}t Save", "Empty Trash\u{2026}", "Place order", "Eliminar", "Borrar",
+        "Supprimer", "Löschen", "Excluir", "Enviar", "Envoyer", "Senden", "Cerrar sesión", "Se déconnecter", "Abmelden",
+        "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter", "Kaufen", "Confirmar pedido", "Passer commande",
+        "Bestellen",
+    ] {
         assert!(is_risky(title), "{title}");
     }
-    for title in ["Save", "Trash", "Close", "", "Sender details", "Send troops to the border, minister says"] {
+    for title in [
+        "Save", "Trash", "Close", "", "Sender details", "Send troops to the border, minister says", "Cerrar", "Confirmar",
+        "Se", "Bestellungen", "Enviado", "Suppression", "Eliminar no es una opción, dice el ministro",
+        "Supprimer n'est pas une solution selon le ministre", "Löschen ist keine Option für das Ministerium",
+        "Excluir agora não é política do governo, diz ministro",
+    ] {
         assert!(!is_risky(title), "{title}");
     }
 }

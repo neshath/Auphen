@@ -81,13 +81,16 @@ public class EngineTest {
 
     @Test
     public void riskyButtonsNeedASecondChoice() {
-        List<Target> targets = List.of(button("Delete", 206, 60), button("Keep", 206, 850));
         Point aim = new Point(DIAL.x(), DIAL.y() - 50);
-        Engine engine = opened(1, 1);
-        assertTrue(hold(engine, targets, aim, 0, 6).isEmpty());
-        engine.lifted();
-        assertTrue(hold(engine, targets, DIAL, 0, 0.5).isEmpty());
-        assertEquals(List.of(0), hold(engine, targets, aim, 0, 3));
+        for (String title : new String[]{"Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"}) {
+            clock = 0;
+            List<Target> targets = List.of(button(title, 206, 60), button("Keep", 206, 850));
+            Engine engine = opened(1, 1);
+            assertTrue(title, hold(engine, targets, aim, 0, 6).isEmpty());
+            engine.lifted();
+            assertTrue(title, hold(engine, targets, DIAL, 0, 0.5).isEmpty());
+            assertEquals(title, List.of(0), hold(engine, targets, aim, 0, 3));
+        }
     }
 
     @Test
@@ -107,10 +110,20 @@ public class EngineTest {
 
     @Test
     public void riskyWords() {
-        for (String title : new String[]{"Delete", "Send", "Move to Trash", "Don\u2019t Save", "Place order"}) {
+        for (String title : new String[]{
+            "Delete", "Send", "Move to Trash", "Don\u2019t Save", "Place order", "Eliminar", "Borrar", "Supprimer",
+            "Löschen", "LÖSCHEN", "Excluir", "Enviar", "Envoyer", "Senden", "Cerrar sesión", "Se déconnecter",
+            "Abmelden", "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter", "Kaufen", "Confirmar pedido",
+            "Passer commande", "Bestellen"
+        }) {
             assertTrue(title, Safety.isRisky(title));
         }
-        for (String title : new String[]{"Save", "Trash", "", "Sender details", "Send troops to the border, minister says"}) {
+        for (String title : new String[]{
+            "Save", "Trash", "", "Sender details", "Send troops to the border, minister says", "Cerrar", "Confirmar",
+            "Se", "Bestellungen", "Enviado", "Suppression", "Eliminar no es una opción, dice el ministro",
+            "Supprimer n'est pas une solution selon le ministre", "Löschen ist keine Option für das Ministerium",
+            "Excluir agora não é política do governo, diz ministro"
+        }) {
             assertFalse(title, Safety.isRisky(title));
         }
     }
