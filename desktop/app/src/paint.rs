@@ -12,6 +12,16 @@ const BLUE: Rgb = (90, 170, 255);
 const PEARL: Rgb = (230, 247, 255);
 const WHITE: Rgb = (255, 255, 255);
 const INK: Rgb = (8, 16, 26);
+/// Always-on, matching the macOS overlay default for `showLabels`.
+const SHOW_LABELS: bool = true;
+const CHIP_HEIGHT: f32 = 25.0;
+const CHIP_GAP: f32 = 10.0;
+const CHIP_MIN_WIDTH: f32 = 70.0;
+const CHIP_MAX_WIDTH: f32 = 270.0;
+const CHIP_PAD: f32 = 24.0;
+const CHIP_RADIUS: f32 = 12.5;
+const CHIP_TEXT: f32 = 11.5;
+const CHIP_SELECTED_TEXT: f32 = 12.0;
 
 pub struct Painter {
     regular: fontdue::Font,
@@ -67,6 +77,40 @@ fn edge_towards(frame: auphen_core::Rect, from: Point) -> Point {
     Point::new(c.x + dx * scale, c.y + dy * scale)
 }
 
+/// Selected path (rank 0) and the next strongest matches. macOS uses
+/// `index == 0 || confidence > 0.84`, or `index < 3` for learned targets.
+fn should_show_label(title: &str, rank: usize) -> bool {
+    SHOW_LABELS && !title.trim().is_empty() && rank < 3
+}
+
+fn covers_button(x: f32, y: f32, w: f32, h: f32, frame: auphen_core::Rect) -> bool {
+    let (fx, fy, fw, fh) = (frame.x as f32, frame.y as f32, frame.w as f32, frame.h as f32);
+    x < fx + fw && x + w > fx && y < fy + fh && y + h > fy
+}
+
+fn clamp_chip(x: f32, y: f32, w: f32, h: f32, map_w: f32, map_h: f32) -> (f32, f32) {
+    let margin = 8.0;
+    (x.clamp(margin, (map_w - margin - w).max(margin)), y.clamp(margin, (map_h - margin - h).max(margin)))
+}
+
+/// Place the chip beside the control, on the path-end side, without covering the button.
+fn label_chip_box(frame: auphen_core::Rect, origin: Point, chip_w: f32, chip_h: f32, map_w: u32, map_h: u32) -> Option<(f32, f32, f32, f32)> {
+    let map_w = map_w as f32;
+    let map_h = map_h as f32;
+    let toward_origin = frame.center().x < origin.x;
+    let y = frame.center().y as f32 - 11.0;
+    let right = frame.x as f32 + frame.w as f32 + CHIP_GAP;
+    let left = frame.x as f32 - CHIP_GAP - chip_w;
+    let candidates = if toward_origin { [right, left] } else { [left, right] };
+    for x in candidates {
+        let (x, y) = clamp_chip(x, y, chip_w, chip_h, map_w, map_h);
+        if !covers_button(x, y, chip_w, chip_h, frame) {
+            return Some((x, y, chip_w, chip_h));
+        }
+    }
+    None
+}
+
 impl Painter {
     pub fn new() -> Self {
         let load = |bytes: &[u8]| fontdue::Font::from_bytes(bytes, fontdue::FontSettings::default()).expect("bundled font is valid");
@@ -81,7 +125,8 @@ impl Painter {
         map.fill(Color::from_rgba8(0, 0, 0, self.base_alpha));
         let selected = scene.frame.ranked.first().copied();
         for (index, &target) in scene.frame.ranked.iter().enumerate().rev() {
-            let frame = scene.targets[target].frame;
+            let item = &scene.targets[target];
+            let frame = item.frame;
             let end = edge_towards(frame, scene.origin);
             let color = match frame.center().x - scene.origin.x {
                 dx if dx > 48.0 => VIOLET,
@@ -92,6 +137,9 @@ impl Painter {
             self.path(map, scene, end, index, color, is_selected);
             if is_selected {
                 self.outline(map, frame, color);
+            }
+            if should_show_label(&item.title, index) {
+                self.label_chip(map, scene.origin, frame, &item.title, color, is_selected);
             }
         }
         self.dial(map, scene);
@@ -127,6 +175,39 @@ impl Painter {
                 map.fill_path(&dot, &paint(*rgb, *alpha), FillRule::Winding, Transform::identity(), None);
             }
         }
+    }
+
+    /// Name chip at the path end, beside the control so the button interior stays visible.
+    fn label_chip(&self, map: &mut Pixmap, origin: Point, frame: auphen_core::Rect, title: &str, color: Rgb, selected: bool) {
+        let title = title.trim();
+        if title.is_empty() {
+            return;
+        }
+        let size = if selected { CHIP_SELECTED_TEXT } else { CHIP_TEXT };
+        let shown = self.fit_line(title, size, selected, CHIP_MAX_WIDTH - CHIP_PAD);
+        if shown.is_empty() {
+            return;
+        }
+        let text_w = self.line_width(&shown, size, selected);
+        let chip_w = (text_w + CHIP_PAD).clamp(CHIP_MIN_WIDTH, CHIP_MAX_WIDTH);
+        let Some((x, y, w, h)) = label_chip_box(frame, origin, chip_w, CHIP_HEIGHT, map.width(), map.height()) else {
+            return;
+        };
+        let fill = if selected { ((20, 30, 44), 0.88) } else { ((26, 41, 61), 0.46) };
+        let border = if selected { (PEARL, 0.70) } else { (WHITE, 0.32) };
+        if selected {
+            if let Some(glow) = rounded(x - 2.0, y - 2.0, w + 4.0, h + 4.0, CHIP_RADIUS + 2.0) {
+                if !covers_button(x - 2.0, y - 2.0, w + 4.0, h + 4.0, frame) {
+                    map.fill_path(&glow, &paint(color, 0.22), FillRule::Winding, Transform::identity(), None);
+                }
+            }
+        }
+        if let Some(shape) = rounded(x, y, w, h, CHIP_RADIUS) {
+            map.fill_path(&shape, &paint(fill.0, fill.1), FillRule::Winding, Transform::identity(), None);
+            map.stroke_path(&shape, &paint(border.0, border.1), &line(1.0), Transform::identity(), None);
+        }
+        let label: String = shown.into_iter().collect();
+        self.text(map, &label, x + 12.0, y + 17.5, size, selected, WHITE, w - 20.0);
     }
 
     /// Outlines the selected button without covering its label.
@@ -240,17 +321,34 @@ impl Painter {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn text(&self, map: &mut Pixmap, text: &str, x: f32, baseline: f32, size: f32, bold: bool, rgb: Rgb, max_width: f32) {
+    fn fit_line(&self, text: &str, size: f32, bold: bool, max_width: f32) -> Vec<char> {
         let font = if bold { &self.bold } else { &self.regular };
         let measure = |c: char| font.metrics(c, size).advance_width;
         let clean: Vec<char> = text.chars().map(|c| if c.is_whitespace() { ' ' } else { c }).collect();
-        let mut shown = clean.clone();
-        if clean.iter().map(|&c| measure(c)).sum::<f32>() > max_width {
-            let mut width = measure('\u{2026}');
-            shown = clean.into_iter().take_while(|&c| { width += measure(c); width <= max_width }).collect();
-            shown.push('\u{2026}');
+        if clean.iter().map(|&c| measure(c)).sum::<f32>() <= max_width {
+            return clean;
         }
+        let mut width = measure('\u{2026}');
+        let mut shown: Vec<char> = clean
+            .into_iter()
+            .take_while(|&c| {
+                width += measure(c);
+                width <= max_width
+            })
+            .collect();
+        shown.push('\u{2026}');
+        shown
+    }
+
+    fn line_width(&self, chars: &[char], size: f32, bold: bool) -> f32 {
+        let font = if bold { &self.bold } else { &self.regular };
+        chars.iter().map(|&c| font.metrics(c, size).advance_width).sum()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn text(&self, map: &mut Pixmap, text: &str, x: f32, baseline: f32, size: f32, bold: bool, rgb: Rgb, max_width: f32) {
+        let font = if bold { &self.bold } else { &self.regular };
+        let shown = self.fit_line(text, size, bold, max_width);
         let mut pen = x;
         for c in shown {
             let (metrics, coverage) = font.rasterize(c, size);
@@ -280,4 +378,137 @@ pub fn opaque_rows(map: &Pixmap, threshold: u8) -> Vec<u8> {
         }
     }
     bits
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use auphen_core::{Rect, Role};
+
+    const MAP_W: u32 = 1200;
+    const MAP_H: u32 = 800;
+
+    fn button(title: &str, x: f64, y: f64, w: f64, h: f64) -> Target {
+        Target::new(Role::Button, title, Rect::new(x, y, w, h))
+    }
+
+    fn render(targets: &[Target], ranked: Vec<usize>) -> (Pixmap, Point) {
+        let painter = Painter::new();
+        let mut map = Pixmap::new(MAP_W, MAP_H).expect("test pixmap");
+        let origin = Point::new(600.0, 400.0);
+        let frame = Frame { ranked, click_remaining: 1.0, ..Frame::default() };
+        painter.draw(&mut map, &Scene { origin, targets, frame: &frame, tuning: Tuning::new(1, 1), time: 0.0 });
+        (map, origin)
+    }
+
+    fn chip_metrics(painter: &Painter, title: &str, selected: bool) -> (f32, f32) {
+        let size = if selected { CHIP_SELECTED_TEXT } else { CHIP_TEXT };
+        let shown = painter.fit_line(title.trim(), size, selected, CHIP_MAX_WIDTH - CHIP_PAD);
+        let text_w = painter.line_width(&shown, size, selected);
+        ((text_w + CHIP_PAD).clamp(CHIP_MIN_WIDTH, CHIP_MAX_WIDTH), CHIP_HEIGHT)
+    }
+
+    fn sample(map: &Pixmap, x: f32, y: f32) -> PremultipliedColorU8 {
+        let x = x.round().clamp(0.0, map.width() as f32 - 1.0) as u32;
+        let y = y.round().clamp(0.0, map.height() as f32 - 1.0) as u32;
+        map.pixel(x, y).expect("pixel in bounds")
+    }
+
+    fn is_chip_fill(pixel: PremultipliedColorU8) -> bool {
+        pixel.alpha() > 60 && pixel.red() < 90 && pixel.green() < 100 && pixel.blue() < 130
+    }
+
+    fn chip_box(painter: &Painter, frame: Rect, origin: Point, title: &str, selected: bool) -> (f32, f32, f32, f32) {
+        let (w, h) = chip_metrics(painter, title, selected);
+        label_chip_box(frame, origin, w, h, MAP_W, MAP_H).expect("chip fits on the map")
+    }
+
+    fn fill_count(map: &Pixmap, x: f32, y: f32, w: f32, h: f32) -> usize {
+        let x0 = x.round().max(0.0) as u32;
+        let y0 = y.round().max(0.0) as u32;
+        let x1 = (x + w).round().clamp(0.0, map.width() as f32) as u32;
+        let y1 = (y + h).round().clamp(0.0, map.height() as f32) as u32;
+        let mut n = 0;
+        for py in y0..y1 {
+            for px in x0..x1 {
+                if is_chip_fill(map.pixel(px, py).expect("pixel in bounds")) {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+
+    fn interior_clear(map: &Pixmap, frame: Rect) {
+        let inset = 14.0;
+        let x0 = (frame.x + inset).ceil() as u32;
+        let y0 = (frame.y + inset).ceil() as u32;
+        let x1 = (frame.x + frame.w - inset).floor() as u32;
+        let y1 = (frame.y + frame.h - inset).floor() as u32;
+        assert!(x1 > x0 && y1 > y0, "button too small to sample interior");
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let alpha = map.pixel(x, y).expect("pixel in bounds").alpha();
+                assert_eq!(alpha, 0, "button interior should stay uncovered at {x},{y}");
+            }
+        }
+    }
+
+    #[test]
+    fn titled_paths_draw_name_chips_near_the_path_end() {
+        let painter = Painter::new();
+        let save = button("Save", 1000.0, 80.0, 88.0, 40.0);
+        let open = button("Open", 1000.0, 220.0, 88.0, 40.0);
+        let print = button("Print", 1000.0, 360.0, 88.0, 40.0);
+        let help = button("Help", 1000.0, 620.0, 88.0, 40.0);
+        let targets = [save.clone(), open.clone(), print.clone(), help.clone()];
+        let (map, origin) = render(&targets, vec![0, 1, 2, 3]);
+
+        for (target, selected, title) in [(&save, true, "Save"), (&open, false, "Open"), (&print, false, "Print")] {
+            let (x, y, w, h) = chip_box(&painter, target.frame, origin, title, selected);
+            let end = edge_towards(target.frame, origin);
+            let cx = x + w / 2.0;
+            let cy = y + h / 2.0;
+            let dist = (cx as f64 - end.x).hypot(cy as f64 - end.y);
+            assert!(dist < 90.0, "{title} chip should sit near the path end, distance {dist}");
+            assert!(fill_count(&map, x, y, w, h) > 200, "{title} should rasterize a chip near the path end");
+            assert!(is_chip_fill(sample(&map, x + w - 6.0, y + 4.0)), "{title} chip padding should be filled");
+        }
+
+        let (sx, sy, sw, _) = chip_box(&painter, save.frame, origin, "Save", true);
+        let (ox, oy, ow, _) = chip_box(&painter, open.frame, origin, "Open", false);
+        let selected = sample(&map, sx + sw - 6.0, sy + 4.0);
+        let match_chip = sample(&map, ox + ow - 6.0, oy + 4.0);
+        assert!(selected.alpha() > match_chip.alpha(), "selected chip should be stronger than a match chip");
+
+        let (hx, hy, hw, hh) = chip_box(&painter, help.frame, origin, "Help", false);
+        assert!(fill_count(&map, hx, hy, hw, hh) < 40, "weaker ranked paths should not get a name chip");
+    }
+
+    #[test]
+    fn empty_and_unlabeled_targets_do_not_draw_chips_or_panic() {
+        let painter = Painter::new();
+        let blank = button("", 1000.0, 80.0, 88.0, 40.0);
+        let spaces = button("   ", 1000.0, 220.0, 88.0, 40.0);
+        let named = button("Save", 1000.0, 80.0, 88.0, 40.0);
+        let (blank_map, origin) = render(&[blank.clone(), spaces.clone()], vec![0, 1]);
+
+        let (x, y, w, h) = chip_box(&painter, named.frame, origin, "Save", true);
+        assert_eq!(fill_count(&blank_map, x, y, w, h), 0, "empty title must not draw an empty chip");
+
+        let (sx, sy, sw, sh) = chip_box(&painter, spaces.frame, origin, "Open", false);
+        assert_eq!(fill_count(&blank_map, sx, sy, sw, sh), 0, "whitespace title must not draw an empty chip");
+
+        let (named_map, _) = render(std::slice::from_ref(&named), vec![0]);
+        assert!(fill_count(&named_map, x, y, w, h) > 200, "the same place should fill when the button is named");
+    }
+
+    #[test]
+    fn chips_leave_the_button_interior_uncovered() {
+        let save = button("Save document", 1000.0, 70.0, 120.0, 64.0);
+        let open = button("Open", 1000.0, 220.0, 120.0, 64.0);
+        let (map, _) = render(&[save.clone(), open.clone()], vec![0, 1]);
+        interior_clear(&map, save.frame);
+        interior_clear(&map, open.frame);
+    }
 }
