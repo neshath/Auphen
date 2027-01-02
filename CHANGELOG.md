@@ -1,5 +1,10 @@
 # Changes
 
+## Next
+
+- Risky buttons in Spanish, French, German and Portuguese have to be chosen twice too, such as "Eliminar" and "Nachricht senden".
+- On Linux and Windows, the three best matches show their names next to the buttons, which helps with icons. A name is left out when there is no clear room for it.
+
 ## 2.0.0
 
 The idea is the same: aim in a direction, lock on, click. It now works for shaky hands, and on more systems.

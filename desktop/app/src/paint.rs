@@ -1,6 +1,6 @@
 //! Draws the dial, the glowing paths and the status panel.
 
-use auphen_core::{ray, Frame, Point, Target, Tuning};
+use auphen_core::{ray, Frame, Point, Rect, Target, Tuning};
 use tiny_skia::{
     Color, FillRule, GradientStop, LineCap, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PremultipliedColorU8, RadialGradient, SpreadMode, Stroke, StrokeDash, Transform,
 };
@@ -15,6 +15,8 @@ const INK: Rgb = (8, 16, 26);
 /// Always-on, matching the macOS overlay default for `showLabels`.
 const SHOW_LABELS: bool = true;
 const CHIP_HEIGHT: f32 = 25.0;
+/// Between a chip and its own button. Other buttons stay at least this far away, so a name is never
+/// closer to the wrong one.
 const CHIP_GAP: f32 = 10.0;
 const CHIP_MIN_WIDTH: f32 = 70.0;
 const CHIP_MAX_WIDTH: f32 = 270.0;
@@ -70,7 +72,7 @@ fn rounded(x: f32, y: f32, w: f32, h: f32, r: f32) -> Option<Path> {
 }
 
 /// Where a line from `from` to the middle of the button meets its edge.
-fn edge_towards(frame: auphen_core::Rect, from: Point) -> Point {
+fn edge_towards(frame: Rect, from: Point) -> Point {
     let c = frame.center();
     let (dx, dy) = (from.x - c.x, from.y - c.y);
     let scale = (frame.w / 2.0 / dx.abs().max(1e-6)).min(frame.h / 2.0 / dy.abs().max(1e-6)).min(1.0);
@@ -83,32 +85,65 @@ fn should_show_label(title: &str, rank: usize) -> bool {
     SHOW_LABELS && !title.trim().is_empty() && rank < 3
 }
 
-fn covers_button(x: f32, y: f32, w: f32, h: f32, frame: auphen_core::Rect) -> bool {
-    let (fx, fy, fw, fh) = (frame.x as f32, frame.y as f32, frame.w as f32, frame.h as f32);
-    x < fx + fw && x + w > fx && y < fy + fh && y + h > fy
+/// Whether two boxes come closer than `dx` sideways and `dy` up or down.
+fn too_close(a: Rect, b: Rect, dx: f64, dy: f64) -> bool {
+    a.x < b.x + b.w + dx && a.x + a.w + dx > b.x && a.y < b.y + b.h + dy && a.y + a.h + dy > b.y
 }
 
-fn clamp_chip(x: f32, y: f32, w: f32, h: f32, map_w: f32, map_h: f32) -> (f32, f32) {
-    let margin = 8.0;
-    (x.clamp(margin, (map_w - margin - w).max(margin)), y.clamp(margin, (map_h - margin - h).max(margin)))
+fn holds(outer: Rect, inner: Rect) -> bool {
+    outer.x <= inner.x && outer.y <= inner.y && outer.x + outer.w >= inner.x + inner.w && outer.y + outer.h >= inner.y + inner.h
 }
 
-/// Place the chip beside the control, on the path-end side, without covering the button.
-fn label_chip_box(frame: auphen_core::Rect, origin: Point, chip_w: f32, chip_h: f32, map_w: u32, map_h: u32) -> Option<(f32, f32, f32, f32)> {
-    let map_w = map_w as f32;
-    let map_h = map_h as f32;
-    let toward_origin = frame.center().x < origin.x;
-    let y = frame.center().y as f32 - 11.0;
-    let right = frame.x as f32 + frame.w as f32 + CHIP_GAP;
-    let left = frame.x as f32 - CHIP_GAP - chip_w;
-    let candidates = if toward_origin { [right, left] } else { [left, right] };
-    for x in candidates {
-        let (x, y) = clamp_chip(x, y, chip_w, chip_h, map_w, map_h);
-        if !covers_button(x, y, chip_w, chip_h, frame) {
-            return Some((x, y, chip_w, chip_h));
-        }
+/// Finds room for a chip beside the button, on the path side first, and otherwise above or below it.
+/// `others` are the other buttons and `drawn` is what the overlay shows already.
+fn label_chip_box(frame: Rect, origin: Point, (w, h): (f64, f64), (map_w, map_h): (f64, f64), others: &[Rect], drawn: &[Rect]) -> Option<Rect> {
+    let (gap, margin) = (CHIP_GAP as f64, 8.0);
+    let center = frame.center();
+    let beside_y = center.y - h / 2.0;
+    let middle_x = (center.x - w / 2.0).clamp(margin, (map_w - margin - w).max(margin));
+    let (right, left) = ((frame.x + frame.w + gap, beside_y), (frame.x - gap - w, beside_y));
+    // Away from the dial first, so the chip does not hide the end of the path.
+    let (above, below) = ((middle_x, frame.y - gap - h), (middle_x, frame.y + frame.h + gap));
+    let sides = if center.x < origin.x { [right, left] } else { [left, right] };
+    let ends = if center.y < origin.y { [above, below] } else { [below, above] };
+    // Rows of a list are close together, so a chip beside a button may come nearer to the next row.
+    let candidates = sides.map(|spot| (spot, 4.0)).into_iter().chain(ends.map(|spot| (spot, gap)));
+    candidates.map(|((x, y), clear)| (Rect::new(x, y, w, h), clear)).find_map(|(chip, clear)| {
+        let on_screen = chip.x >= margin && chip.y >= margin && chip.x + w <= map_w - margin && chip.y + h <= map_h - margin;
+        let free = !too_close(chip, frame, 0.0, 0.0)
+            && !others.iter().any(|&other| too_close(chip, other, gap, clear))
+            && !drawn.iter().any(|&other| too_close(chip, other, 4.0, 4.0));
+        (on_screen && free).then_some(chip)
+    })
+}
+
+fn side_color(frame: Rect, origin: Point) -> Rgb {
+    match frame.center().x - origin.x {
+        dx if dx > 48.0 => VIOLET,
+        dx if dx < -48.0 => TEAL,
+        _ => BLUE,
     }
-    None
+}
+
+/// Sits where the panel hides the fewest buttons.
+fn panel_box(scene: &Scene, map_w: f64, map_h: f64) -> Rect {
+    let (w, h) = (300.0, 150.0);
+    let gap = scene.tuning.control_radius + 26.0;
+    let spots = [(-w / 2.0, gap), (-w / 2.0, -gap - h), (gap, -h / 2.0), (-gap - w, -h / 2.0)];
+    let fits = |b: Rect| b.x >= 8.0 && b.y >= 8.0 && b.x + w <= map_w - 8.0 && b.y + h <= map_h - 8.0;
+    let hidden = |b: Rect| scene.targets.iter().filter(|target| too_close(b, target.frame, 0.0, 0.0)).count();
+    spots
+        .iter()
+        .map(|(dx, dy)| Rect::new(scene.origin.x + dx, scene.origin.y + dy, w, h))
+        .min_by_key(|&b| (!fits(b), hidden(b)))
+        .unwrap_or(Rect::new(8.0, 8.0, w, h))
+}
+
+struct Chip {
+    frame: Rect,
+    text: String,
+    color: Rgb,
+    selected: bool,
 }
 
 impl Painter {
@@ -125,25 +160,21 @@ impl Painter {
         map.fill(Color::from_rgba8(0, 0, 0, self.base_alpha));
         let selected = scene.frame.ranked.first().copied();
         for (index, &target) in scene.frame.ranked.iter().enumerate().rev() {
-            let item = &scene.targets[target];
-            let frame = item.frame;
+            let frame = scene.targets[target].frame;
             let end = edge_towards(frame, scene.origin);
-            let color = match frame.center().x - scene.origin.x {
-                dx if dx > 48.0 => VIOLET,
-                dx if dx < -48.0 => TEAL,
-                _ => BLUE,
-            };
+            let color = side_color(frame, scene.origin);
             let is_selected = Some(target) == selected;
             self.path(map, scene, end, index, color, is_selected);
             if is_selected {
                 self.outline(map, frame, color);
             }
-            if should_show_label(&item.title, index) {
-                self.label_chip(map, scene.origin, frame, &item.title, color, is_selected);
-            }
+        }
+        let panel = panel_box(scene, map.width() as f64, map.height() as f64);
+        for chip in self.place_chips(scene, panel, map.width() as f64, map.height() as f64).iter().rev() {
+            self.label_chip(map, chip);
         }
         self.dial(map, scene);
-        self.panel(map, scene, selected.map(|index| scene.targets[index].title.as_str()));
+        self.panel(map, scene, panel, selected.map(|index| scene.targets[index].title.as_str()));
     }
 
     fn path(&self, map: &mut Pixmap, scene: &Scene, end: Point, index: usize, color: Rgb, selected: bool) {
@@ -177,41 +208,54 @@ impl Painter {
         }
     }
 
-    /// Name chip at the path end, beside the control so the button interior stays visible.
-    fn label_chip(&self, map: &mut Pixmap, origin: Point, frame: auphen_core::Rect, title: &str, color: Rgb, selected: bool) {
-        let title = title.trim();
-        if title.is_empty() {
-            return;
+    /// Chooses where the names go, strongest first. A name without room is left out. The panel always
+    /// names the selected button.
+    fn place_chips(&self, scene: &Scene, panel: Rect, map_w: f64, map_h: f64) -> Vec<Chip> {
+        let o = scene.origin;
+        let mut drawn = vec![panel, Rect::new(o.x - 88.0, o.y - 88.0, 176.0, 176.0)];
+        let mut chips = Vec::new();
+        for (rank, &index) in scene.frame.ranked.iter().enumerate() {
+            let Target { frame, title, .. } = &scene.targets[index];
+            if !should_show_label(title, rank) {
+                continue;
+            }
+            let selected = rank == 0;
+            let size = if selected { CHIP_SELECTED_TEXT } else { CHIP_TEXT };
+            let shown = self.fit_line(title.trim(), size, selected, CHIP_MAX_WIDTH - CHIP_PAD);
+            let width = (self.line_width(&shown, size, selected) + CHIP_PAD).clamp(CHIP_MIN_WIDTH, CHIP_MAX_WIDTH);
+            // A list row around the button, or a link inside it, is not a neighbour.
+            let others: Vec<Rect> =
+                scene.targets.iter().map(|t| t.frame).filter(|&other| !holds(other, *frame) && !holds(*frame, other)).collect();
+            let size = (width as f64, CHIP_HEIGHT as f64);
+            if let Some(place) = label_chip_box(*frame, o, size, (map_w, map_h), &others, &drawn) {
+                drawn.push(place);
+                chips.push(Chip { frame: place, text: shown.into_iter().collect(), color: side_color(*frame, o), selected });
+            }
         }
-        let size = if selected { CHIP_SELECTED_TEXT } else { CHIP_TEXT };
-        let shown = self.fit_line(title, size, selected, CHIP_MAX_WIDTH - CHIP_PAD);
-        if shown.is_empty() {
-            return;
-        }
-        let text_w = self.line_width(&shown, size, selected);
-        let chip_w = (text_w + CHIP_PAD).clamp(CHIP_MIN_WIDTH, CHIP_MAX_WIDTH);
-        let Some((x, y, w, h)) = label_chip_box(frame, origin, chip_w, CHIP_HEIGHT, map.width(), map.height()) else {
-            return;
+        chips
+    }
+
+    fn label_chip(&self, map: &mut Pixmap, chip: &Chip) {
+        let (x, y, w, h) = (chip.frame.x as f32, chip.frame.y as f32, chip.frame.w as f32, chip.frame.h as f32);
+        let (fill, border, size) = if chip.selected {
+            (((20, 30, 44), 0.88), (PEARL, 0.70), CHIP_SELECTED_TEXT)
+        } else {
+            (((26, 41, 61), 0.74), (WHITE, 0.32), CHIP_TEXT)
         };
-        let fill = if selected { ((20, 30, 44), 0.88) } else { ((26, 41, 61), 0.46) };
-        let border = if selected { (PEARL, 0.70) } else { (WHITE, 0.32) };
-        if selected {
+        if chip.selected {
             if let Some(glow) = rounded(x - 2.0, y - 2.0, w + 4.0, h + 4.0, CHIP_RADIUS + 2.0) {
-                if !covers_button(x - 2.0, y - 2.0, w + 4.0, h + 4.0, frame) {
-                    map.fill_path(&glow, &paint(color, 0.22), FillRule::Winding, Transform::identity(), None);
-                }
+                map.fill_path(&glow, &paint(chip.color, 0.22), FillRule::Winding, Transform::identity(), None);
             }
         }
         if let Some(shape) = rounded(x, y, w, h, CHIP_RADIUS) {
             map.fill_path(&shape, &paint(fill.0, fill.1), FillRule::Winding, Transform::identity(), None);
             map.stroke_path(&shape, &paint(border.0, border.1), &line(1.0), Transform::identity(), None);
         }
-        let label: String = shown.into_iter().collect();
-        self.text(map, &label, x + 12.0, y + 17.5, size, selected, WHITE, w - 20.0);
+        self.text(map, &chip.text, x + 12.0, y + 17.0, size, chip.selected, WHITE, w - 20.0);
     }
 
     /// Outlines the selected button without covering its label.
-    fn outline(&self, map: &mut Pixmap, frame: auphen_core::Rect, color: Rgb) {
+    fn outline(&self, map: &mut Pixmap, frame: Rect, color: Rgb) {
         let gap = 4.0;
         let (x, y) = (frame.x as f32 - gap, frame.y as f32 - gap);
         let Some(shape) = rounded(x, y, frame.w as f32 + gap * 2.0, frame.h as f32 + gap * 2.0, 9.0) else { return };
@@ -277,22 +321,8 @@ impl Painter {
         }
     }
 
-    fn panel(&self, map: &mut Pixmap, scene: &Scene, title: Option<&str>) {
-        let (w, h) = (300.0_f32, 150.0_f32);
-        let gap = scene.tuning.control_radius + 26.0;
-        let (ox, oy, pw, ph) = (scene.origin.x, scene.origin.y, w as f64, h as f64);
-        let spots = [(-pw / 2.0, gap), (-pw / 2.0, -gap - ph), (gap, -ph / 2.0), (-gap - pw, -ph / 2.0)];
-        let fits = |x: f64, y: f64| x >= 8.0 && y >= 8.0 && x + pw <= map.width() as f64 - 8.0 && y + ph <= map.height() as f64 - 8.0;
-        // Sit where the panel hides the fewest buttons.
-        let hidden = |x: f64, y: f64| {
-            let covers = |f: auphen_core::Rect| f.x < x + pw && f.x + f.w > x && f.y < y + ph && f.y + f.h > y;
-            scene.targets.iter().filter(|target| covers(target.frame)).count()
-        };
-        let (x, y) = spots
-            .iter()
-            .map(|(dx, dy)| (ox + dx, oy + dy))
-            .min_by_key(|&(x, y)| (!fits(x, y), hidden(x, y)))
-            .map_or((8.0, 8.0), |(x, y)| (x as f32, y as f32));
+    fn panel(&self, map: &mut Pixmap, scene: &Scene, place: Rect, title: Option<&str>) {
+        let (x, y, w, h) = (place.x as f32, place.y as f32, place.w as f32, place.h as f32);
         if let Some(shape) = rounded(x, y, w, h, 18.0) {
             map.fill_path(&shape, &paint((20, 30, 44), 0.90), FillRule::Winding, Transform::identity(), None);
             map.stroke_path(&shape, &paint(PEARL, 0.40), &line(1.2), Transform::identity(), None);
@@ -383,7 +413,7 @@ pub fn opaque_rows(map: &Pixmap, threshold: u8) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use auphen_core::{Rect, Role};
+    use auphen_core::Role;
 
     const MAP_W: u32 = 1200;
     const MAP_H: u32 = 800;
@@ -420,7 +450,8 @@ mod tests {
 
     fn chip_box(painter: &Painter, frame: Rect, origin: Point, title: &str, selected: bool) -> (f32, f32, f32, f32) {
         let (w, h) = chip_metrics(painter, title, selected);
-        label_chip_box(frame, origin, w, h, MAP_W, MAP_H).expect("chip fits on the map")
+        let place = label_chip_box(frame, origin, (w as f64, h as f64), (MAP_W as f64, MAP_H as f64), &[], &[]).expect("chip fits on the map");
+        (place.x as f32, place.y as f32, place.w as f32, place.h as f32)
     }
 
     fn fill_count(map: &Pixmap, x: f32, y: f32, w: f32, h: f32) -> usize {
@@ -510,5 +541,70 @@ mod tests {
         let (map, _) = render(&[save.clone(), open.clone()], vec![0, 1]);
         interior_clear(&map, save.frame);
         interior_clear(&map, open.frame);
+    }
+
+    /// Chips for these targets, each with the button it names.
+    fn chips(targets: &[Target], ranked: Vec<usize>) -> Vec<(Rect, usize)> {
+        let frame = Frame { ranked: ranked.clone(), ..Frame::default() };
+        let scene = Scene { origin: Point::new(600.0, 400.0), targets, frame: &frame, tuning: Tuning::new(1, 1), time: 0.0 };
+        let panel = panel_box(&scene, MAP_W as f64, MAP_H as f64);
+        let owner = |text: &str| ranked.iter().copied().find(|&index| targets[index].title == text).expect("a chip names a ranked button");
+        Painter::new().place_chips(&scene, panel, MAP_W as f64, MAP_H as f64).iter().map(|chip| (chip.frame, owner(&chip.text))).collect()
+    }
+
+    fn distance(a: Rect, b: Rect) -> f64 {
+        let dx = (a.x - b.x - b.w).max(b.x - a.x - a.w).max(0.0);
+        dx.hypot((a.y - b.y - b.h).max(b.y - a.y - a.h).max(0.0))
+    }
+
+    #[test]
+    fn chips_never_sit_on_or_nearer_to_another_button() {
+        // Toolbars of icons and of wide buttons, above, beside and below the dial, at the edge and stacked.
+        for (w, gap) in [(28.0, 4.0), (62.0, 8.0), (62.0, 100.0), (150.0, 30.0)] {
+            for y in [2.0, 110.0, 390.0, 700.0, 770.0] {
+                for rows in [1, 2] {
+                    let titles = ["New", "Open", "Save", "Share", "Export as a very long name that is cut", "Delete"];
+                    let targets: Vec<Target> = (0..rows)
+                        .flat_map(|row| titles.iter().enumerate().map(move |(column, title)| (row, column, title)))
+                        .map(|(row, column, title)| {
+                            button(&format!("{title}{row}"), 20.0 + column as f64 * (w + gap), y + row as f64 * 34.0, w, 28.0)
+                        })
+                        .collect();
+                    for first in 0..targets.len() {
+                        let ranked: Vec<usize> = (0..3).map(|step| (first + step) % targets.len()).filter(|&i| !targets[i].title.starts_with("Export")).collect();
+                        let chips = chips(&targets, ranked);
+                        for (at, &(chip, owner)) in chips.iter().enumerate() {
+                            let own = distance(chip, targets[owner].frame);
+                            assert!(own > 0.0, "{} is covered by its own name", targets[owner].title);
+                            for (index, other) in targets.iter().enumerate().filter(|&(index, _)| index != owner) {
+                                let near = distance(chip, other.frame);
+                                assert!(near >= own, "the name of {} is {near} from {}, and {own} from its own button ({index})", targets[owner].title, other.title);
+                            }
+                            assert!(chips[..at].iter().all(|&(earlier, _)| distance(chip, earlier) > 0.0), "names overlap");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_selected_button_in_a_toolbar_gets_its_name_above_it() {
+        let targets: Vec<Target> =
+            ["New", "Open", "Save", "Share"].iter().enumerate().map(|(i, title)| button(title, 40.0 + i as f64 * 40.0, 110.0, 32.0, 32.0)).collect();
+        let (chip, owner) = chips(&targets, vec![2, 1, 3])[0];
+        assert_eq!(owner, 2);
+        assert!(chip.y + chip.h < targets[2].frame.y);
+        assert!((chip.center().x - targets[2].frame.center().x).abs() < 1.0);
+    }
+
+    #[test]
+    fn a_button_inside_a_list_row_still_gets_its_name() {
+        let rows = (0..3).map(|i| Target::new(Role::Row, format!("Message {i}"), Rect::new(700.0, 100.0 + i as f64 * 40.0, 400.0, 40.0)));
+        let mut targets: Vec<Target> = rows.collect();
+        targets.push(button("Star", 1060.0, 146.0, 28.0, 28.0));
+        let (chip, owner) = chips(&targets, vec![3])[0];
+        assert_eq!(owner, 3);
+        assert!(holds(targets[1].frame, chip), "the name stays in its own row");
     }
 }
