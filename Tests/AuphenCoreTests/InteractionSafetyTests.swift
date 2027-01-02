@@ -3,10 +3,20 @@ import XCTest
 
 final class InteractionSafetyTests: XCTestCase {
     func testRiskyActionsAreRecognisedInShortTitlesOnly() {
-        for title in ["Delete", "Send", "Move to Trash", "Don\u{2019}t Save", "Empty Trash\u{2026}", "Place order", "Remove item"] {
+        for title in [
+            "Delete", "Send", "Move to Trash", "Don\u{2019}t Save", "Empty Trash\u{2026}", "Place order", "Remove item",
+            "Eliminar", "Borrar", "Supprimer", "Löschen", "LÖSCHEN", "Excluir", "Enviar", "Envoyer", "Senden",
+            "Cerrar sesión", "Se déconnecter", "Abmelden", "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter",
+            "Kaufen", "Confirmar pedido", "Passer commande", "Bestellen"
+        ] {
             XCTAssertTrue(RiskyActionClassifier.isRisky(title: title), title)
         }
-        for title in ["Save", "Bold", "Trash", "Close", "Next", "Sender details", "Send troops to the border, minister says"] {
+        for title in [
+            "Save", "Bold", "Trash", "Close", "Next", "Sender details", "Send troops to the border, minister says",
+            "Cerrar", "Confirmar", "Se", "Bestellungen", "Enviado", "Suppression",
+            "Eliminar no es una opción, dice el ministro", "Supprimer n'est pas une solution selon le ministre",
+            "Löschen ist keine Option für das Ministerium", "Excluir agora não é política do governo, diz ministro"
+        ] {
             XCTAssertFalse(RiskyActionClassifier.isRisky(title: title), title)
         }
         XCTAssertFalse(RiskyActionClassifier.isRisky(title: nil))
@@ -16,10 +26,12 @@ final class InteractionSafetyTests: XCTestCase {
         var gate = ActionConfirmationGate()
         XCTAssertTrue(gate.shouldActivate(key: "save", title: "Save", at: 0))
 
-        XCTAssertFalse(gate.shouldActivate(key: "delete", title: "Delete", at: 1))
-        XCTAssertFalse(gate.shouldActivate(key: "delete", title: "Delete", at: 1.2), "a shaky double press is not a confirmation")
-        XCTAssertTrue(gate.shouldActivate(key: "delete", title: "Delete", at: 4))
-        XCTAssertFalse(gate.isWaitingForConfirmation)
+        for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"] {
+            XCTAssertFalse(gate.shouldActivate(key: title, title: title, at: 1), title)
+            XCTAssertFalse(gate.shouldActivate(key: title, title: title, at: 1.2), "a shaky double press is not a confirmation")
+            XCTAssertTrue(gate.shouldActivate(key: title, title: title, at: 4), title)
+            XCTAssertFalse(gate.isWaitingForConfirmation)
+        }
     }
 
     func testConfirmationExpiresAndIsPerTarget() {
