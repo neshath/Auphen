@@ -117,7 +117,9 @@ public class EngineTest {
             "Passer commande", "Bestellen",
             "Nachricht senden", "Konto löschen", "Jetzt kaufen", "Zahlungspflichtig bestellen", "Neu starten",
             "Nicht sichern", "Änderungen verwerfen", "Sí, eliminar", "Tout supprimer", "Salvar e enviar",
-            "Mover para o Lixo", "Vaciar la papelera"
+            "Mover para o Lixo", "Vaciar la papelera",
+            "Quitar marcador", "Suprimir", "Cerrar la sesión", "Enlever", "Abandonner les modifications", "Neustart",
+            "Gruppe verlassen", "Abschicken", "Repor", "Submeter", "Esvaziar o Lixo"
         }) {
             assertTrue(title, Safety.isRisky(title));
         }
@@ -126,7 +128,8 @@ public class EngineTest {
             "Se", "Bestellungen", "Enviado", "Suppression", "Eliminar no es una opción, dice el ministro",
             "Supprimer n'est pas une solution selon le ministre", "Löschen ist keine Option für das Ministerium",
             "Excluir agora não é política do governo, diz ministro",
-            "File format", "Blog post", "Password reset", "Nachrichten", "Papierkorb", "Gesendet"
+            "File format", "Blog post", "Password reset", "Nachrichten", "Papierkorb", "Gesendet",
+            "Vollbild ein-/ausschalten", "Abbrechen", "Annuler", "Guardar", "Enregistrer"
         }) {
             assertFalse(title, Safety.isRisky(title));
         }

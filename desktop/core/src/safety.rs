@@ -7,7 +7,7 @@ const RISKY_FIRST_WORDS: [&str; 20] = [
 ];
 /// Spanish, French, German and Portuguese words count at the start or the end. German puts the verb
 /// last, as in "Nachricht senden", and so do answers such as "Sí, eliminar".
-const RISKY_FIRST_OR_LAST_WORDS: [&str; 64] = [
+const RISKY_FIRST_OR_LAST_WORDS: [&str; 82] = [
     "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen", "remover", "effacer", "descartar",
     "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer", "bezahlen", "comprar", "acheter",
     "kaufen", "transferir", "transférer", "überweisen", "publicar", "publier", "veröffentlichen", "desinstalar",
@@ -15,9 +15,11 @@ const RISKY_FIRST_OR_LAST_WORDS: [&str; 64] = [
     "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer", "neustarten", "salir", "quitter",
     "beenden", "sair", "sobrescribir", "écraser", "überschreiben", "sobrescrever", "reemplazar", "remplacer",
     "ersetzen", "substituir", "desuscribirse", "abbestellen", "abmelden", "déconnexion", "éteindre", "herunterfahren",
-    "desligar", "bestellen", "verwerfen", "ausschalten", "commander",
+    "desligar", "bestellen", "verwerfen", "commander", "quitar", "suprimir", "sustituir", "retirar", "enlever",
+    "abandonner", "retirer", "recommencer", "neustart", "verlassen", "abschicken", "versenden", "verschicken", "repor",
+    "submeter", "deletar", "reinicializar", "resetar", "recomeçar",
 ];
-const RISKY_PHRASES: [&str; 50] = [
+const RISKY_PHRASES: [&str; 58] = [
     "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out", "shut down", "don't save",
     "place order", "clear all", "mover a la papelera", "vaciar papelera", "cerrar sesión", "no guardar",
     "confirmar pedido", "cancelar suscripción", "mettre à la corbeille", "vider la corbeille", "se déconnecter",
@@ -26,7 +28,8 @@ const RISKY_PHRASES: [&str; 50] = [
     "fazer pedido", "cancelar inscrição", "tout effacer", "alles löschen", "limpar tudo", "neu starten",
     "nicht sichern", "vaciar la papelera", "esvaziar a lixeira", "mover para o lixo", "esvaziar lixo",
     "trasladar a la papelera", "placer dans la corbeille", "fermer la session", "terminar sessão", "finalizar sessão",
-    "realizar pedido", "hacer pedido", "finalizar compra", "darse de baja",
+    "realizar pedido", "hacer pedido", "finalizar compra", "darse de baja", "cerrar la sesión", "esvaziar o lixo",
+    "terminar a sessão", "mover para lixeira", "limpar lixeira", "limpiar todo", "alles leeren", "alle leeren",
 ];
 
 /// Whether a button is hard to undo. Only short titles count, so a headline is not treated as a button.

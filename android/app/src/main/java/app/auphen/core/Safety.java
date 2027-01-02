@@ -22,8 +22,10 @@ public final class Safety {
             "formatar", "restablecer", "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer",
             "neustarten", "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser", "überschreiben",
             "sobrescrever", "reemplazar", "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen",
-            "abmelden", "déconnexion", "éteindre", "herunterfahren", "desligar", "bestellen", "verwerfen",
-            "ausschalten", "commander");
+            "abmelden", "déconnexion", "éteindre", "herunterfahren", "desligar", "bestellen", "verwerfen", "commander",
+            "quitar", "suprimir", "sustituir", "retirar", "enlever", "abandonner", "retirer", "recommencer", "neustart",
+            "verlassen", "abschicken", "versenden", "verschicken", "repor", "submeter", "deletar", "reinicializar",
+            "resetar", "recomeçar");
     private static final List<String> PHRASES = List.of(
             "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out", "shut down",
             "don't save", "place order", "clear all", "mover a la papelera", "vaciar papelera", "cerrar sesión",
@@ -34,7 +36,8 @@ public final class Safety {
             "limpar tudo", "neu starten", "nicht sichern", "vaciar la papelera", "esvaziar a lixeira",
             "mover para o lixo", "esvaziar lixo", "trasladar a la papelera", "placer dans la corbeille",
             "fermer la session", "terminar sessão", "finalizar sessão", "realizar pedido", "hacer pedido",
-            "finalizar compra", "darse de baja");
+            "finalizar compra", "darse de baja", "cerrar la sesión", "esvaziar o lixo", "terminar a sessão",
+            "mover para lixeira", "limpar lixeira", "limpiar todo", "alles leeren", "alle leeren");
 
     private Safety() {
     }
