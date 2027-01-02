@@ -31,6 +31,7 @@ The tremor level is the higher of what the person chose and what is measured whi
 - Press the real button through accessibility first. Use a mouse click or tap only when that fails.
 - Never click without a deliberate movement.
 - Only offer buttons and labels that were really found. Never a guessed position.
+- Never draw a name on another button, or closer to another button than to its own.
 
 ## Checking it
 

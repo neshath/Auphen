@@ -6,7 +6,7 @@ body:
     id: system
     attributes:
       label: System and Auphen version
-      placeholder: Windows 11, Auphen 2.0.0
+      placeholder: Windows 11, Auphen 2.1.0
     validations:
       required: true
   - type: input

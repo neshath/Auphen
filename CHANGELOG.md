@@ -1,9 +1,11 @@
 # Changes
 
-## Next
+## 2.1.0
 
-- Risky buttons in Spanish, French, German and Portuguese have to be chosen twice too, such as "Eliminar" and "Nachricht senden".
-- On Linux and Windows, the three best matches show their names next to the buttons, which helps with icons. A name is left out when there is no clear room for it.
+- Risky buttons in Spanish, French, German and Portuguese have to be chosen twice too, such as "Eliminar" and "Nachricht senden". Thanks to [@mvanhorn](https://github.com/mvanhorn).
+- On Linux and Windows, the three best matches show their names next to the buttons, which helps with icons. Thanks to [@mvanhorn](https://github.com/mvanhorn).
+- On macOS, button names no longer cover other buttons. In a toolbar, "Delete" could be written on top of Print.
+- A name is left out when there is no clear room for it.
 
 ## 2.0.0
 
