@@ -55,6 +55,94 @@ public final class LayerPool {
     }
 }
 
+/// Finds room for the name of a button, so that it never covers another button or seems to name it.
+/// The Linux and Windows version follows the same rules, in `desktop/app/src/paint.rs`.
+struct LabelPlacer {
+    /// Between a name and its own button. Other buttons stay at least this far away, so a name is
+    /// never closer to the wrong one.
+    static let gap: CGFloat = 10
+
+    let bounds: CGRect
+    let buttons: [CGRect]
+    /// What the overlay shows already, such as the panels and the names placed so far.
+    private(set) var drawn: [CGRect]
+
+    init(bounds: CGRect, buttons: [CGRect], drawn: [CGRect] = []) {
+        self.bounds = bounds
+        self.buttons = buttons
+        self.drawn = drawn
+    }
+
+    /// Beside the button, on the path side first, and otherwise above or below it. Nil without room.
+    mutating func placeName(_ size: CGSize, for button: CGRect, dial: CGPoint) -> CGRect? {
+        let screen = bounds.insetBy(dx: 8, dy: 8)
+        let besideY = button.midY - size.height / 2
+        let middleX = max(screen.minX, min(button.midX - size.width / 2, screen.maxX - size.width))
+        let right = CGPoint(x: button.maxX + Self.gap, y: besideY)
+        let left = CGPoint(x: button.minX - Self.gap - size.width, y: besideY)
+        let above = CGPoint(x: middleX, y: button.maxY + Self.gap)
+        let below = CGPoint(x: middleX, y: button.minY - Self.gap - size.height)
+        let sides = button.midX < dial.x ? [right, left] : [left, right]
+        // Away from the dial first, so the name does not hide the path.
+        let ends = button.midY > dial.y ? [above, below] : [below, above]
+        // Rows of a list are close together, so a name beside a button may come nearer to the next row.
+        let candidates = sides.map { (origin: $0, clear: CGFloat(4)) } + ends.map { (origin: $0, clear: Self.gap) }
+        let others = neighbours(of: button)
+
+        for candidate in candidates {
+            let place = CGRect(origin: candidate.origin, size: size)
+            guard place.minX >= screen.minX, place.maxX <= screen.maxX, place.minY >= screen.minY, place.maxY <= screen.maxY,
+                  !Self.tooClose(place, button, dx: 0, dy: 0),
+                  !others.contains(where: { Self.tooClose(place, $0, dx: Self.gap, dy: candidate.clear) }),
+                  !drawn.contains(where: { Self.tooClose(place, $0, dx: 4, dy: 4) })
+            else { continue }
+            drawn.append(place)
+            return place
+        }
+        return nil
+    }
+
+    /// The card of the selected button always shows. A line joins it to the button, so without free
+    /// room it goes where it hides the fewest buttons.
+    mutating func placeCard(_ size: CGSize, for button: CGRect, dial: CGPoint) -> CGRect {
+        let screen = bounds.insetBy(dx: 22, dy: 22)
+        let rise = min(button.height / 2 + Self.gap, 70)
+        let right = button.midX + 24
+        let left = button.midX - 24 - size.width
+        let columns = button.midX < dial.x ? [right, left] : [left, right]
+        let rows = [button.midY + rise, button.midY - rise - size.height]
+        let avoid = neighbours(of: button) + [button] + drawn
+        let hidden = { (place: CGRect) in avoid.filter { Self.tooClose(place, $0, dx: 0, dy: 0) }.count }
+
+        var best: (place: CGRect, hidden: Int)?
+        for y in rows {
+            for x in columns {
+                let origin = CGPoint(
+                    x: max(screen.minX, min(x, screen.maxX - size.width)),
+                    y: max(screen.minY, min(y, screen.maxY - size.height))
+                )
+                let place = CGRect(origin: origin, size: size)
+                let count = hidden(place)
+                if count < best?.hidden ?? .max {
+                    best = (place, count)
+                }
+            }
+        }
+        let place = best?.place ?? CGRect(origin: CGPoint(x: right, y: rows[0]), size: size)
+        drawn.append(place)
+        return place
+    }
+
+    /// A list row around the button, or the text inside it, is not a neighbour.
+    private func neighbours(of button: CGRect) -> [CGRect] {
+        buttons.filter { !$0.contains(button) && !button.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+    }
+
+    private static func tooClose(_ a: CGRect, _ b: CGRect, dx: CGFloat, dy: CGFloat) -> Bool {
+        a.minX < b.maxX + dx && a.maxX + dx > b.minX && a.minY < b.maxY + dy && a.maxY + dy > b.minY
+    }
+}
+
 public final class RenderingEngine {
     public let layerPool = LayerPool()
     private let highlightLayer = CAShapeLayer()
@@ -99,6 +187,7 @@ public final class RenderingEngine {
         }
 
         let elapsed = CACurrentMediaTime() - startedAt
+        var names: [(target: AXTargetSnapshot, ranked: RankedTarget, color: NSColor)] = []
 
         for (index, ranked) in rankedTargets.prefix(profile.maximumTargets).enumerated() {
             guard let target = targetsByID[ranked.targetID] else { continue }
@@ -136,23 +225,34 @@ public final class RenderingEngine {
                 isLatched: isLatched
             )
 
-            if isLatched {
+            if isLatched || (showLabels && shouldShowLabel(for: target.snapshot, ranked: ranked, index: index)) {
+                names.append((target.snapshot, ranked, color))
+            }
+        }
+
+        // Above every path, strongest first. A name without room is left out.
+        var placer = LabelPlacer(
+            bounds: rootLayer.bounds,
+            buttons: targetsByID.values.map(\.snapshot).filter { !PointerSnapSelector.containerRoles.contains($0.role) }.map(\.frame),
+            drawn: [
+                CGRect(x: cursorPosition.x - 88, y: cursorPosition.y - 88, width: 176, height: 176),
+                capsuleFrame(near: cursorPosition, in: rootLayer.bounds),
+                metricsFrame(near: cursorPosition, in: rootLayer.bounds)
+            ]
+        )
+        let selectedID = rankedTargets.first?.targetID
+        for name in names {
+            let title = displayName(for: name.target)
+            if name.target.id == selectedID {
                 renderLatchedTargetPopup(
                     in: rootLayer,
-                    target: target.snapshot,
-                    ranked: ranked,
-                    endpoint: center,
-                    cursorPosition: cursorPosition,
-                    color: color
+                    target: name.target,
+                    ranked: name.ranked,
+                    frame: placer.placeCard(cardSize(for: name.target), for: name.target.frame, dial: cursorPosition),
+                    color: name.color
                 )
-            } else if showLabels && shouldShowLabel(for: target.snapshot, ranked: ranked, index: index) {
-                renderLabelChip(
-                    in: rootLayer,
-                    text: displayName(for: target.snapshot),
-                    origin: labelOrigin(for: frame, cursorPosition: cursorPosition),
-                    color: color,
-                    confidence: ranked.confidence
-                )
+            } else if let frame = placer.placeName(chipSize(for: title), for: name.target.frame, dial: cursorPosition) {
+                renderLabelChip(in: rootLayer, text: title, frame: frame, color: name.color)
             }
         }
 
@@ -500,26 +600,20 @@ public final class RenderingEngine {
         in rootLayer: CALayer,
         target: AXTargetSnapshot,
         ranked: RankedTarget,
-        endpoint: CGPoint,
-        cursorPosition: CGPoint,
+        frame: CGRect,
         color: NSColor
     ) {
         let title = displayName(for: target)
-        let action = target.source == .accessibility ? "AX activate" : "coordinate click"
+        let action = actionName(for: target)
         let confidence = Int(max(0, min(1, ranked.confidence)) * 100)
-        let targetIsLeft = endpoint.x < cursorPosition.x
-        let width = min(CGFloat(max(title.count, action.count)) * 7.2 + 76, 320)
-        let proposed = CGRect(
-            x: targetIsLeft ? endpoint.x + 24 : endpoint.x - width - 24,
-            y: endpoint.y + 18,
-            width: width,
-            height: 58
-        )
-        let frame = clampedFrame(proposed, in: rootLayer.bounds, margin: 22)
+        let endpoint = CGPoint(x: target.frame.midX, y: target.frame.midY)
 
         let pointerPath = CGMutablePath()
         pointerPath.move(to: endpoint)
-        let attach = CGPoint(x: targetIsLeft ? frame.minX + 18 : frame.maxX - 18, y: frame.minY + 8)
+        let attach = CGPoint(
+            x: max(frame.minX + 18, min(endpoint.x, frame.maxX - 18)),
+            y: frame.midY > endpoint.y ? frame.minY + 8 : frame.maxY - 8
+        )
         pointerPath.addLine(to: attach)
 
         let leaderGlow = CAShapeLayer()
@@ -588,17 +682,13 @@ public final class RenderingEngine {
         )
     }
 
-    private func renderLabelChip(in rootLayer: CALayer, text: String, origin: CGPoint, color: NSColor, confidence: Double) {
-        let maxWidth: CGFloat = 270
-        let textWidth = min(maxWidth, max(70, CGFloat(text.count) * 6.7 + 24))
-        let frame = CGRect(x: origin.x, y: origin.y, width: textWidth, height: 25)
-
+    private func renderLabelChip(in rootLayer: CALayer, text: String, frame: CGRect, color: NSColor) {
         let panel = CAGradientLayer()
         panel.frame = frame
         panel.cornerRadius = 12.5
         panel.colors = [
-            NSColor.white.withAlphaComponent(0.20 + confidence * 0.04).cgColor,
-            NSColor(calibratedRed: 0.10, green: 0.16, blue: 0.24, alpha: 0.46).cgColor
+            NSColor(calibratedRed: 0.20, green: 0.28, blue: 0.40, alpha: 0.80).cgColor,
+            NSColor(calibratedRed: 0.10, green: 0.16, blue: 0.24, alpha: 0.80).cgColor
         ]
         panel.startPoint = CGPoint(x: 0, y: 1)
         panel.endPoint = CGPoint(x: 1, y: 0)
@@ -661,11 +751,7 @@ public final class RenderingEngine {
     }
 
     private func renderAuphenCapsule(in rootLayer: CALayer, near point: CGPoint) {
-        let frame = clampedFrame(
-            CGRect(x: point.x - 540, y: point.y + 168, width: 392, height: 76),
-            in: rootLayer.bounds,
-            margin: 28
-        )
+        let frame = capsuleFrame(near: point, in: rootLayer.bounds)
 
         let capsule = CAGradientLayer()
         capsule.frame = frame
@@ -726,11 +812,7 @@ public final class RenderingEngine {
         let latchTitle = interactionTiming.isLatched ? "Latched" : String(format: "Latch %.1fs", interactionTiming.latchRemaining)
         let clickTitle = interactionTiming.isClicking ? "Clicking" : String(format: "Auto-click %.1fs", interactionTiming.clickRemaining)
         let actionTitle = interactionTiming.statusText ?? "Action"
-        let frame = clampedFrame(
-            CGRect(x: point.x + 12, y: point.y - 342, width: 318, height: 220),
-            in: rootLayer.bounds,
-            margin: 28
-        )
+        let frame = metricsFrame(near: point, in: rootLayer.bounds)
 
         let panel = CAGradientLayer()
         panel.frame = frame
@@ -1007,11 +1089,25 @@ public final class RenderingEngine {
         return index == 0 || ranked.confidence > 0.84
     }
 
-    private func labelOrigin(for frame: CGRect, cursorPosition: CGPoint) -> CGPoint {
-        if frame.midX < cursorPosition.x {
-            return CGPoint(x: frame.maxX + 10, y: frame.midY - 11)
-        }
-        return CGPoint(x: frame.minX - 148, y: frame.midY - 11)
+    private func chipSize(for title: String) -> CGSize {
+        CGSize(width: min(270, max(70, CGFloat(title.count) * 6.7 + 24)), height: 25)
+    }
+
+    private func cardSize(for target: AXTargetSnapshot) -> CGSize {
+        let longest = max(displayName(for: target).count, actionName(for: target).count)
+        return CGSize(width: min(CGFloat(longest) * 7.2 + 76, 320), height: 58)
+    }
+
+    private func actionName(for target: AXTargetSnapshot) -> String {
+        target.source == .accessibility ? "AX activate" : "coordinate click"
+    }
+
+    private func capsuleFrame(near point: CGPoint, in bounds: CGRect) -> CGRect {
+        clampedFrame(CGRect(x: point.x - 540, y: point.y + 168, width: 392, height: 76), in: bounds, margin: 28)
+    }
+
+    private func metricsFrame(near point: CGPoint, in bounds: CGRect) -> CGRect {
+        clampedFrame(CGRect(x: point.x + 12, y: point.y - 342, width: 318, height: 220), in: bounds, margin: 28)
     }
 
     private func rayStartPoint(from center: CGPoint, to target: CGPoint) -> CGPoint {

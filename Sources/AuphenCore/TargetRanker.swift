@@ -127,7 +127,7 @@ public struct PointerSnapSelector: Sendable {
     public var captureDistance: CGFloat
     public var switchMargin: CGFloat
 
-    private static let containerRoles: Set<String> = ["AXGroup", "AXWebArea", "AXTable", "AXOutline", "AXBrowser"]
+    static let containerRoles: Set<String> = ["AXGroup", "AXWebArea", "AXTable", "AXOutline", "AXBrowser"]
 
     public init(captureDistance: CGFloat = 24, switchMargin: CGFloat = 14) {
         self.captureDistance = captureDistance
