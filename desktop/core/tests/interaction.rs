@@ -88,7 +88,7 @@ fn opening_never_clicks_until_the_pointer_moves() {
 #[test]
 fn risky_buttons_need_a_second_choice() {
     let at = |dx: f64| Point::new(960.0 + dx, 540.0);
-    for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"] {
+    for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Konto löschen", "Excluir"] {
         let targets = [button(title, 200.0, 540.0), button("Save", 1700.0, 540.0)];
         let mut engine = opened(Config::default());
         let mut clock = 0.0;
@@ -145,6 +145,9 @@ fn risky_words() {
         "Supprimer", "Löschen", "Excluir", "Enviar", "Envoyer", "Senden", "Cerrar sesión", "Se déconnecter", "Abmelden",
         "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter", "Kaufen", "Confirmar pedido", "Passer commande",
         "Bestellen",
+        "Nachricht senden", "Konto löschen", "Jetzt kaufen", "Zahlungspflichtig bestellen", "Neu starten",
+        "Nicht sichern", "Änderungen verwerfen", "Sí, eliminar", "Tout supprimer", "Salvar e enviar",
+        "Mover para o Lixo", "Vaciar la papelera",
     ] {
         assert!(is_risky(title), "{title}");
     }
@@ -153,6 +156,7 @@ fn risky_words() {
         "Se", "Bestellungen", "Enviado", "Suppression", "Eliminar no es una opción, dice el ministro",
         "Supprimer n'est pas une solution selon le ministre", "Löschen ist keine Option für das Ministerium",
         "Excluir agora não é política do governo, diz ministro",
+        "File format", "Blog post", "Password reset", "Nachrichten", "Papierkorb", "Gesendet",
     ] {
         assert!(!is_risky(title), "{title}");
     }

@@ -51,7 +51,7 @@ Version 2 is new, and so are the Windows, Linux and Android versions. If somethi
 
 - Nothing is clicked when the dial opens. It waits until you move.
 - After a click it waits again, so resting your hand does not click twice.
-- Risky buttons such as Delete and Send have to be chosen twice. This recognises English labels only for now.
+- Risky buttons such as Delete and Send have to be chosen twice. This recognises English, Spanish, French, German and Portuguese labels.
 
 ## Setting it up
 
@@ -129,7 +129,7 @@ Auphen puts more than 20 years of pointing research into something you can use e
 
 - Test with people who have tremor and limited hand control
 - Signed downloads for macOS and Windows
-- Risky button labels in more languages
+- Risky button labels in even more languages
 - Faster reading of on-screen labels on macOS, with ScreenCaptureKit
 
 ## For developers

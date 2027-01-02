@@ -7,7 +7,10 @@ final class InteractionSafetyTests: XCTestCase {
             "Delete", "Send", "Move to Trash", "Don\u{2019}t Save", "Empty Trash\u{2026}", "Place order", "Remove item",
             "Eliminar", "Borrar", "Supprimer", "Löschen", "LÖSCHEN", "Excluir", "Enviar", "Envoyer", "Senden",
             "Cerrar sesión", "Se déconnecter", "Abmelden", "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter",
-            "Kaufen", "Confirmar pedido", "Passer commande", "Bestellen"
+            "Kaufen", "Confirmar pedido", "Passer commande", "Bestellen",
+            "Nachricht senden", "Konto löschen", "Jetzt kaufen", "Zahlungspflichtig bestellen", "Neu starten",
+            "Nicht sichern", "Änderungen verwerfen", "Sí, eliminar", "Tout supprimer", "Salvar e enviar",
+            "Mover para o Lixo", "Vaciar la papelera"
         ] {
             XCTAssertTrue(RiskyActionClassifier.isRisky(title: title), title)
         }
@@ -15,7 +18,8 @@ final class InteractionSafetyTests: XCTestCase {
             "Save", "Bold", "Trash", "Close", "Next", "Sender details", "Send troops to the border, minister says",
             "Cerrar", "Confirmar", "Se", "Bestellungen", "Enviado", "Suppression",
             "Eliminar no es una opción, dice el ministro", "Supprimer n'est pas une solution selon le ministre",
-            "Löschen ist keine Option für das Ministerium", "Excluir agora não é política do governo, diz ministro"
+            "Löschen ist keine Option für das Ministerium", "Excluir agora não é política do governo, diz ministro",
+            "File format", "Blog post", "Password reset", "Nachrichten", "Papierkorb", "Gesendet"
         ] {
             XCTAssertFalse(RiskyActionClassifier.isRisky(title: title), title)
         }
@@ -26,7 +30,7 @@ final class InteractionSafetyTests: XCTestCase {
         var gate = ActionConfirmationGate()
         XCTAssertTrue(gate.shouldActivate(key: "save", title: "Save", at: 0))
 
-        for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"] {
+        for title in ["Delete", "Eliminar", "Supprimer", "Löschen", "Konto löschen", "Excluir"] {
             XCTAssertFalse(gate.shouldActivate(key: title, title: title, at: 1), title)
             XCTAssertFalse(gate.shouldActivate(key: title, title: title, at: 1.2), "a shaky double press is not a confirmation")
             XCTAssertTrue(gate.shouldActivate(key: title, title: title, at: 4), title)

@@ -82,7 +82,7 @@ public class EngineTest {
     @Test
     public void riskyButtonsNeedASecondChoice() {
         Point aim = new Point(DIAL.x(), DIAL.y() - 50);
-        for (String title : new String[]{"Delete", "Eliminar", "Supprimer", "Löschen", "Excluir"}) {
+        for (String title : new String[]{"Delete", "Eliminar", "Supprimer", "Löschen", "Konto löschen", "Excluir"}) {
             clock = 0;
             List<Target> targets = List.of(button(title, 206, 60), button("Keep", 206, 850));
             Engine engine = opened(1, 1);
@@ -114,7 +114,10 @@ public class EngineTest {
             "Delete", "Send", "Move to Trash", "Don\u2019t Save", "Place order", "Eliminar", "Borrar", "Supprimer",
             "Löschen", "LÖSCHEN", "Excluir", "Enviar", "Envoyer", "Senden", "Cerrar sesión", "Se déconnecter",
             "Abmelden", "Sair", "Pagar", "Payer", "Bezahlen", "Comprar", "Acheter", "Kaufen", "Confirmar pedido",
-            "Passer commande", "Bestellen"
+            "Passer commande", "Bestellen",
+            "Nachricht senden", "Konto löschen", "Jetzt kaufen", "Zahlungspflichtig bestellen", "Neu starten",
+            "Nicht sichern", "Änderungen verwerfen", "Sí, eliminar", "Tout supprimer", "Salvar e enviar",
+            "Mover para o Lixo", "Vaciar la papelera"
         }) {
             assertTrue(title, Safety.isRisky(title));
         }
@@ -122,7 +125,8 @@ public class EngineTest {
             "Save", "Trash", "", "Sender details", "Send troops to the border, minister says", "Cerrar", "Confirmar",
             "Se", "Bestellungen", "Enviado", "Suppression", "Eliminar no es una opción, dice el ministro",
             "Supprimer n'est pas une solution selon le ministre", "Löschen ist keine Option für das Ministerium",
-            "Excluir agora não é política do governo, diz ministro"
+            "Excluir agora não é política do governo, diz ministro",
+            "File format", "Blog post", "Password reset", "Nachrichten", "Papierkorb", "Gesendet"
         }) {
             assertFalse(title, Safety.isRisky(title));
         }

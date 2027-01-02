@@ -3,25 +3,33 @@ import CoreGraphics
 
 /// Recognises buttons that are hard to undo, such as Delete or Send.
 public enum RiskyActionClassifier {
+    /// English words only count at the start. Many are also nouns, as in "File format" or "Blog post".
     private static let leadingWords: Set<String> = [
-        "delete", "remove", "erase", "discard", "send", "submit", "pay", "buy", "purchase", "transfer",
-        "publish", "post", "uninstall", "format", "reset", "restart", "quit", "overwrite", "replace", "unsubscribe",
-        "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen", "remover", "effacer", "descartar",
-        "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer", "bezahlen", "comprar", "acheter", "kaufen",
-        "transferir", "transférer", "überweisen", "publicar", "publier", "veröffentlichen", "desinstalar", "désinstaller",
-        "deinstallieren", "formatear", "formater", "formatieren", "formatar", "restablecer", "réinitialiser", "zurücksetzen",
-        "redefinir", "reiniciar", "redémarrer", "neustarten", "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser",
-        "überschreiben", "sobrescrever", "reemplazar", "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen",
-        "abmelden", "déconnexion", "éteindre", "herunterfahren", "desligar", "bestellen"
+        "delete", "remove", "erase", "discard", "send", "submit", "pay", "buy", "purchase", "transfer", "publish",
+        "post", "uninstall", "format", "reset", "restart", "quit", "overwrite", "replace", "unsubscribe"
+    ]
+    /// Spanish, French, German and Portuguese words count at the start or the end. German puts the verb
+    /// last, as in "Nachricht senden", and so do answers such as "Sí, eliminar".
+    private static let leadingOrTrailingWords: Set<String> = [
+        "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen", "remover", "effacer",
+        "descartar", "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer", "bezahlen", "comprar",
+        "acheter", "kaufen", "transferir", "transférer", "überweisen", "publicar", "publier", "veröffentlichen",
+        "desinstalar", "désinstaller", "deinstallieren", "formatear", "formater", "formatieren", "formatar",
+        "restablecer", "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer", "neustarten", "salir",
+        "quitter", "beenden", "sair", "sobrescribir", "écraser", "überschreiben", "sobrescrever", "reemplazar",
+        "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen", "abmelden", "déconnexion", "éteindre",
+        "herunterfahren", "desligar", "bestellen", "verwerfen", "ausschalten", "commander"
     ]
     private static let phrases = [
-        "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out",
-        "shut down", "don't save", "place order", "clear all",
-        "mover a la papelera", "vaciar papelera", "cerrar sesión", "no guardar",
+        "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out", "shut down", "don't save",
+        "place order", "clear all", "mover a la papelera", "vaciar papelera", "cerrar sesión", "no guardar",
         "confirmar pedido", "cancelar suscripción", "mettre à la corbeille", "vider la corbeille", "se déconnecter",
         "ne pas enregistrer", "passer commande", "se désabonner", "in den papierkorb", "papierkorb leeren",
         "nicht speichern", "mover para a lixeira", "esvaziar lixeira", "encerrar sessão", "não salvar", "não guardar",
-        "fazer pedido", "cancelar inscrição", "tout effacer", "alles löschen", "limpar tudo"
+        "fazer pedido", "cancelar inscrição", "tout effacer", "alles löschen", "limpar tudo", "neu starten",
+        "nicht sichern", "vaciar la papelera", "esvaziar a lixeira", "mover para o lixo", "esvaziar lixo",
+        "trasladar a la papelera", "placer dans la corbeille", "fermer la session", "terminar sessão",
+        "finalizar sessão", "realizar pedido", "hacer pedido", "finalizar compra", "darse de baja"
     ]
 
     /// Only short titles count, so a news headline that starts with "Send" is not treated as a button.
@@ -29,8 +37,9 @@ public enum RiskyActionClassifier {
         guard let title else { return false }
         let normalized = title.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
         let words = normalized.split { !($0.isLetter || $0 == "'") }.map(String.init)
-        guard let first = words.first, words.count <= 4 else { return false }
+        guard let first = words.first, let last = words.last, words.count <= 4 else { return false }
         if leadingWords.contains(first) { return true }
+        if leadingOrTrailingWords.contains(first) || leadingOrTrailingWords.contains(last) { return true }
         let sentence = words.joined(separator: " ")
         return phrases.contains { sentence.contains($0) }
     }

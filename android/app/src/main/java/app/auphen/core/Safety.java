@@ -6,23 +6,35 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class Safety {
-    private static final Set<String> FIRST_WORDS = Set.of("delete", "remove", "erase", "discard", "send", "submit", "pay",
-            "buy", "purchase", "transfer", "publish", "post", "uninstall", "format", "reset", "restart", "quit", "overwrite",
-            "replace", "unsubscribe", "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen",
-            "remover", "effacer", "descartar", "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer",
-            "bezahlen", "comprar", "acheter", "kaufen", "transferir", "transférer", "überweisen", "publicar", "publier",
+    /** English words only count at the start. Many are also nouns, as in "File format" or "Blog post". */
+    private static final Set<String> FIRST_WORDS = Set.of(
+            "delete", "remove", "erase", "discard", "send", "submit", "pay", "buy", "purchase", "transfer", "publish",
+            "post", "uninstall", "format", "reset", "restart", "quit", "overwrite", "replace", "unsubscribe");
+    /**
+     * Spanish, French, German and Portuguese words count at the start or the end. German puts the verb
+     * last, as in "Nachricht senden", and so do answers such as "Sí, eliminar".
+     */
+    private static final Set<String> FIRST_OR_LAST_WORDS = Set.of(
+            "eliminar", "borrar", "supprimer", "löschen", "excluir", "apagar", "entfernen", "remover", "effacer",
+            "descartar", "enviar", "envoyer", "senden", "soumettre", "absenden", "pagar", "payer", "bezahlen",
+            "comprar", "acheter", "kaufen", "transferir", "transférer", "überweisen", "publicar", "publier",
             "veröffentlichen", "desinstalar", "désinstaller", "deinstallieren", "formatear", "formater", "formatieren",
-            "formatar", "restablecer", "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer", "neustarten",
-            "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser", "überschreiben", "sobrescrever", "reemplazar",
-            "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen", "abmelden", "déconnexion", "éteindre",
-            "herunterfahren", "desligar", "bestellen");
-    private static final List<String> PHRASES = List.of("move to trash", "empty trash", "move to bin", "empty bin",
-            "sign out", "log out", "shut down", "don't save", "place order", "clear all", "mover a la papelera",
-            "vaciar papelera", "cerrar sesión", "no guardar", "confirmar pedido", "cancelar suscripción",
-            "mettre à la corbeille", "vider la corbeille", "se déconnecter", "ne pas enregistrer", "passer commande",
-            "se désabonner", "in den papierkorb", "papierkorb leeren", "nicht speichern", "mover para a lixeira",
-            "esvaziar lixeira", "encerrar sessão", "não salvar", "não guardar", "fazer pedido", "cancelar inscrição",
-            "tout effacer", "alles löschen", "limpar tudo");
+            "formatar", "restablecer", "réinitialiser", "zurücksetzen", "redefinir", "reiniciar", "redémarrer",
+            "neustarten", "salir", "quitter", "beenden", "sair", "sobrescribir", "écraser", "überschreiben",
+            "sobrescrever", "reemplazar", "remplacer", "ersetzen", "substituir", "desuscribirse", "abbestellen",
+            "abmelden", "déconnexion", "éteindre", "herunterfahren", "desligar", "bestellen", "verwerfen",
+            "ausschalten", "commander");
+    private static final List<String> PHRASES = List.of(
+            "move to trash", "empty trash", "move to bin", "empty bin", "sign out", "log out", "shut down",
+            "don't save", "place order", "clear all", "mover a la papelera", "vaciar papelera", "cerrar sesión",
+            "no guardar", "confirmar pedido", "cancelar suscripción", "mettre à la corbeille", "vider la corbeille",
+            "se déconnecter", "ne pas enregistrer", "passer commande", "se désabonner", "in den papierkorb",
+            "papierkorb leeren", "nicht speichern", "mover para a lixeira", "esvaziar lixeira", "encerrar sessão",
+            "não salvar", "não guardar", "fazer pedido", "cancelar inscrição", "tout effacer", "alles löschen",
+            "limpar tudo", "neu starten", "nicht sichern", "vaciar la papelera", "esvaziar a lixeira",
+            "mover para o lixo", "esvaziar lixo", "trasladar a la papelera", "placer dans la corbeille",
+            "fermer la session", "terminar sessão", "finalizar sessão", "realizar pedido", "hacer pedido",
+            "finalizar compra", "darse de baja");
 
     private Safety() {
     }
@@ -39,7 +51,10 @@ public final class Safety {
             return false;
         }
         String sentence = String.join(" ", words);
-        return FIRST_WORDS.contains(words.get(0)) || PHRASES.stream().anyMatch(sentence::contains);
+        return FIRST_WORDS.contains(words.get(0))
+                || FIRST_OR_LAST_WORDS.contains(words.get(0))
+                || FIRST_OR_LAST_WORDS.contains(words.get(words.size() - 1))
+                || PHRASES.stream().anyMatch(sentence::contains);
     }
 
     /** Asks for a risky button to be chosen twice, using the same gesture as any other click. */
